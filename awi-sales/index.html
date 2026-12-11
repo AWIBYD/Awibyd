@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AWI Sales</title>
+<meta name="theme-color" content="#0E2038">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Palet: navy = tinta & panel fokus, teal tua = satu aksen untuk aksi. Warna status hanya untuk data suhu lead. */
+:root{
+  --paper:#F4F2EE;--card:#FFFFFF;--ink:#0E2038;--ink2:#3F4E62;--mut:#5E6B7C;--line:#E3DFD8;--line2:#D3CEC5;
+  --acc:#0A7268;--acc-ink:#FFFFFF;--acc-soft:#E2F1EE;
+  --panel:#0E2038;--panel-ink:#FFFFFF;--panel-mut:#B4C2D3;--panel-line:#24395A;
+  --hot:#B93A26;--warm:#8F5A0B;--cold:#2C619E;--ok:#1A7046;--new:#6B7686;
+  --field:#FBFAF8;--danger-bg:#FBECE9;
+  --r:12px;--r-s:8px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0B1626;--card:#122036;--ink:#E9EEF5;--ink2:#B6C3D3;--mut:#93A3B7;--line:#20324C;--line2:#2D4364;
+  --acc:#4FD1C1;--acc-ink:#04221E;--acc-soft:#123A3A;
+  --panel:#16294A;--panel-ink:#FFFFFF;--panel-mut:#AFC0D6;--panel-line:#2A4470;
+  --hot:#FF8A73;--warm:#F2B861;--cold:#86B6EE;--ok:#5FD39A;--new:#9AA8BA;
+  --field:#0E1A2D;--danger-bg:#3A1C1A;
+}}
+:root[data-theme="dark"]{
+  --paper:#0B1626;--card:#122036;--ink:#E9EEF5;--ink2:#B6C3D3;--mut:#93A3B7;--line:#20324C;--line2:#2D4364;
+  --acc:#4FD1C1;--acc-ink:#04221E;--acc-soft:#123A3A;
+  --panel:#16294A;--panel-ink:#FFFFFF;--panel-mut:#AFC0D6;--panel-line:#2A4470;
+  --hot:#FF8A73;--warm:#F2B861;--cold:#86B6EE;--ok:#5FD39A;--new:#9AA8BA;
+  --field:#0E1A2D;--danger-bg:#3A1C1A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+body{padding:0 16px calc(88px + env(safe-area-inset-bottom))}
+button,a,summary,select,label[for],input[type=file]{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header */
+.top{max-width:640px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:20px 0 14px}
+.top p{margin:0 0 2px;color:var(--mut);font-size:13px;font-weight:600}
+.top h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.btn-line{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;background:var(--card);border:1px solid var(--line2);color:var(--ink);border-radius:var(--r-s);font:700 14px "Plus Jakarta Sans",sans-serif}
+.btn-line:hover{border-color:var(--ink2)}
+.btn-line:active{transform:translateY(1px)}
+.btn-line svg{width:16px;height:16px}
+
+.view{display:none;max-width:640px;margin:0 auto}
+.view.on{display:block}
+
+/* Panel hari ini: satu titik fokus layar dashboard */
+.today{background:var(--panel);color:var(--panel-ink);border-radius:16px;padding:18px 18px 16px;margin-bottom:12px}
+.today-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--panel-mut)}
+.today-main{display:flex;align-items:baseline;gap:10px;margin:10px 0 16px}
+.today-main b{font-size:56px;line-height:1;font-weight:800}
+.today-main span{font-size:16px;font-weight:600;color:var(--panel-mut)}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);margin:0;border-top:1px solid var(--panel-line)}
+.ledger div{padding:12px 0 2px}
+.ledger div+div{padding-left:12px;border-left:1px solid var(--panel-line)}
+.ledger dt{font-size:12px;font-weight:600;color:var(--panel-mut)}
+.ledger dd{margin:2px 0 0;font-size:22px;font-weight:800}
+.today-next{margin:12px 0 0;font-size:13px;color:var(--panel-mut)}
+.today-next b{color:var(--panel-ink);font-weight:700}
+
+/* Strip bulan ini */
+.month{display:flex;gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:20px}
+.month div{flex:1;padding:12px 14px}
+.month div+div{border-left:1px solid var(--line)}
+.month span{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.month b{font-size:20px;font-weight:800}
+
+/* Blok konten */
+.block{margin-bottom:22px}
+.block-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.block-h h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.block-h small{color:var(--mut);font-size:13px;font-weight:600}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+
+/* Motif: indikator suhu lead (3 batang naik) */
+.heat{display:inline-flex;align-items:flex-end;gap:2px;height:14px;flex:none}
+.heat i{display:block;width:4px;border-radius:1px;background:var(--line2)}
+.heat i:nth-child(1){height:6px}.heat i:nth-child(2){height:10px}.heat i:nth-child(3){height:14px}
+.heat.HOT{color:var(--hot)}.heat.WARM{color:var(--warm)}.heat.COLD{color:var(--cold)}.heat.DEAL{color:var(--ok)}.heat.LEADS{color:var(--new)}
+.heat.l1 i:nth-child(-n+1),.heat.l2 i:nth-child(-n+2),.heat.l3 i{background:currentColor}
+
+/* Daftar lead */
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .who{flex:1;min-width:0}
+.item .n{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .s{color:var(--mut);font-size:13px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .tag{font-size:12px;font-weight:700;color:var(--ink2);text-align:right;white-space:nowrap}
+.wa{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:40px;padding:0 12px;border-radius:var(--r-s);background:var(--acc-soft);color:var(--acc);font-weight:800;font-size:13px;text-decoration:none;flex:none}
+.wa:hover{background:var(--acc);color:var(--acc-ink)}
+.wa:active{transform:translateY(1px)}
+.wa svg{width:16px;height:16px}
+.empty{padding:18px 14px;color:var(--mut);font-size:14px}
+
+/* Pipeline */
+.pl{list-style:none;margin:0;padding:4px 14px}
+.pl li{display:grid;grid-template-columns:minmax(110px,auto) 1fr 64px;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.pl li:first-child{border-top:0}
+.pl .k{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.pl .bar{height:8px;background:var(--paper);border-radius:4px;overflow:hidden}
+.pl .bar i{display:block;height:100%;min-width:3px;border-radius:4px;background:currentColor}
+.pl .c{text-align:right;font-weight:800;font-size:15px}
+.pl li.HOT .bar{color:var(--hot)}.pl li.WARM .bar{color:var(--warm)}.pl li.COLD .bar{color:var(--cold)}.pl li.LEADS .bar{color:var(--new)}.pl li.DEAL .bar{color:var(--ok)}
+
+/* Status muat / gagal */
+.state{display:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:var(--r);margin-bottom:12px;font-size:14px;font-weight:600}
+.state.on{display:flex}
+.state.load{background:var(--card);border:1px solid var(--line);color:var(--ink2)}
+.state .btn-line{white-space:nowrap;flex:none}
+.v-dash-empty .block,.v-dash-empty .month{display:none}
+.state.err{background:var(--danger-bg);color:var(--hot);border:1px solid var(--hot)}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--acc);flex:none}
+@media (prefers-reduced-motion:no-preference){.spin{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}}
+.v-dash-loading .today-main b,.v-dash-loading .ledger dd,.v-dash-loading .month b{opacity:.35}
+
+/* Form */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;margin-bottom:14px}
+.card h2{font-size:17px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+.card h2+.hint{margin-top:0}
+.group{margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}
+.group-t{margin:14px 0 0;font-size:13px;font-weight:800;color:var(--ink2)}
+label,.lbl{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin:14px 0 6px}
+input,select,textarea{width:100%;min-height:48px;background:var(--field);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-s);padding:12px;font:500 16px "Plus Jakarta Sans",sans-serif}
+input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
+input:hover,select:hover,textarea:hover{border-color:var(--ink2)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0;border-color:var(--acc)}
+textarea{min-height:120px;resize:vertical}
+input[type=file]{padding:10px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg button{flex:1;min-height:42px;border:0;background:none;color:var(--ink2);border-radius:7px;font:700 14px "Plus Jakarta Sans",sans-serif}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(14,32,56,.18)}
+.cta{width:100%;min-height:52px;margin-top:20px;background:var(--acc);color:var(--acc-ink);border:0;border-radius:10px;padding:14px;font:800 16px "Plus Jakarta Sans",sans-serif}
+.cta:hover{filter:brightness(1.08)}
+.cta:active{transform:translateY(1px)}
+.cta:disabled{opacity:.55;filter:none;transform:none}
+.cta.alt{background:none;color:var(--acc);border:1.5px solid var(--acc)}
+.cta.alt:hover{background:var(--acc-soft)}
+.hint{color:var(--mut);font-size:13px;line-height:1.5;margin:8px 0 0}
+.out{white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--acc-soft);color:var(--ink);border-radius:var(--r-s);padding:12px 14px;margin-top:14px;display:none}
+.out.on{display:block}
+.out.err{background:var(--danger-bg);color:var(--hot);border:1px solid var(--hot)}
+details{margin-top:18px;border:1px solid var(--line);border-radius:var(--r-s);padding:0 12px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--ink2)}
+details[open]{padding-bottom:14px}
+.photo{display:flex;gap:12px;align-items:center}
+.photo input{flex:1}
+.photo img{width:96px;height:64px;object-fit:cover;border-radius:var(--r-s);border:1px solid var(--line);display:none}
+.photo img.on{display:block}
+.idnhead,.idnrow{display:grid;grid-template-columns:1.2fr 1fr 92px 44px;gap:6px}
+.idnhead{margin-top:16px}
+.idnhead span{font-size:12px;font-weight:700;color:var(--ink2)}
+.idnrow{margin-top:6px}
+.idnrow input,.idnrow select{padding:10px;font-size:15px}
+.idnrow button{border:0;background:none;color:var(--mut);font-size:22px;border-radius:var(--r-s);min-height:44px}
+.idnrow button:hover{background:var(--danger-bg);color:var(--hot)}
+.add{width:100%;min-height:46px;margin-top:10px;background:none;border:1px dashed var(--line2);color:var(--ink2);border-radius:var(--r-s);font:700 14px "Plus Jakarta Sans",sans-serif}
+.add:hover{border-color:var(--acc);color:var(--acc)}
+
+/* Navigasi bawah */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav .in{max-width:640px;margin:0 auto;display:flex;gap:4px}
+nav button{flex:1;min-height:52px;background:none;border:0;color:var(--mut);font:700 12px "Plus Jakarta Sans",sans-serif;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:22px;height:22px}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--acc);background:var(--acc-soft)}
+
+.install{display:none;max-width:640px;margin:12px auto 0;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 14px;background:var(--acc-soft);border-radius:var(--r);font-size:14px;font-weight:600;color:var(--ink)}
+.install.on{display:flex}
+.install button{min-height:44px;padding:0 16px;border:0;border-radius:var(--r-s);background:var(--acc);color:var(--acc-ink);font:800 14px "Plus Jakarta Sans",sans-serif;white-space:nowrap}
+.install button:hover{filter:brightness(1.08)}
+.install button:active{transform:translateY(1px)}
+
+/* Login */
+#login{max-width:360px;margin:14vh auto 0}
+#login .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+#login .brand img{width:48px;height:48px;border-radius:12px}
+#login .brand p{margin:0;color:var(--mut);font-size:13px;font-weight:600}
+#login h1{font-size:24px;margin:0;font-weight:800;letter-spacing:-.02em}
+#pin{font:800 28px "Plus Jakarta Sans",sans-serif;text-align:center;letter-spacing:.45em;padding-left:calc(12px + .45em);font-variant-numeric:tabular-nums;min-height:60px}
+
+@media (max-width:360px){.today-main b{font-size:46px}.ledger dd{font-size:19px}.pl li{grid-template-columns:minmax(96px,auto) 1fr 52px;gap:8px}}
+@media (prefers-reduced-motion:no-preference){.view.on{animation:f .16s ease-out}@keyframes f{from{opacity:.7}to{opacity:1}}}
+</style>
+</head>
+<body>
+
+<div class="install" id="installBar" role="region" aria-label="Pasang aplikasi"><span>Pasang AWI Sales di layar utama HP</span><button id="btnInstall">Pasang app</button></div>
+
+<main id="login" class="view">
+  <div class="brand">
+    <img src="icon-192.png" width="48" height="48" alt="">
+    <div><p>BYD Haka Karebosi</p><h1>AWI Sales</h1></div>
+  </div>
+  <label for="pin">PIN 6 angka</label>
+  <input id="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  <button class="cta" id="btnLogin">Masuk</button>
+  <div class="out" id="loginOut" role="status"></div>
+</main>
+
+<div id="app" style="display:none">
+<header class="top">
+  <div><p id="hdrSub">BYD Haka Karebosi</p><h1 id="hdrTitle">Dashboard</h1></div>
+  <button class="btn-line" id="btnRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Muat ulang</button>
+</header>
+
+<main>
+<section class="view" id="v-dash" aria-labelledby="hdrTitle">
+  <div class="state load" id="dLoad" role="status"><span>Mengambil data terbaru...</span><span class="spin" aria-hidden="true"></span></div>
+  <div class="state err" id="dErr" role="alert"><span id="dErrMsg">Data gagal dimuat.</span><button class="btn-line" id="btnRetry">Coba lagi</button></div>
+
+  <div class="today">
+    <div class="today-head"><span>Hari ini</span><span id="dUpd"></span></div>
+    <div class="today-main"><b class="num" id="dLeadToday">-</b><span>lead masuk</span></div>
+    <dl class="ledger">
+      <div><dt>WA terkirim</dt><dd class="num" id="dWaSent">-</dd></div>
+      <div><dt>WA antre</dt><dd class="num" id="dWaWait">-</dd></div>
+      <div><dt>Input idncrm</dt><dd class="num" id="dIdnToday">-</dd></div>
+    </dl>
+    <p class="today-next" id="dWaNext"></p>
+  </div>
+
+  <div class="month" aria-label="Bulan ini">
+    <div><span>Lead bulan ini</span><b class="num" id="dLeadMonth">-</b></div>
+    <div><span>idncrm bulan ini</span><b class="num" id="dIdnMonth">-</b></div>
+  </div>
+
+  <section class="block" aria-labelledby="hHot">
+    <div class="block-h"><h2 id="hHot"><span class="heat HOT l3" aria-hidden="true"><i></i><i></i><i></i></span>Lead HOT</h2><small id="dHotN"></small></div>
+    <div class="sheet" id="dHot"></div>
+  </section>
+
+  <section class="block" aria-labelledby="hPipe">
+    <div class="block-h"><h2 id="hPipe">Status pipeline</h2><small id="dPipeN"></small></div>
+    <div class="sheet"><ul class="pl" id="dStatus"></ul></div>
+  </section>
+
+  <section class="block" aria-labelledby="hNew">
+    <div class="block-h"><h2 id="hNew">Lead terbaru</h2></div>
+    <div class="sheet" id="dNew"></div>
+  </section>
+
+  <section class="block" aria-labelledby="hSpk">
+    <div class="block-h"><h2 id="hSpk">SPK ke idncrm</h2><small>5 terakhir</small></div>
+    <div class="sheet" id="dSpk"></div>
+  </section>
+</section>
+
+<section class="view" id="v-lead" aria-labelledby="hdrTitle">
+  <div class="card">
+    <h2>Lead ke Odoo + CRM</h2>
+    <p class="hint">Satu orang per baris: nama, nomor HP, lalu model kalau ada.</p>
+    <label for="lDaftar">Daftar lead</label>
+    <textarea id="lDaftar" placeholder="pak Furqan 081355507194&#10;ibu Sari 081234567890 Atto 3"></textarea>
+    <div class="two">
+      <div><label for="lSumber">Sumber lead</label>
+      <select id="lSumber"><option>Walk-in Showroom</option><option>Pameran / Event</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>WhatsApp</option><option>Website</option><option>Referensi</option><option>Canvassing</option><option>Lainnya</option></select></div>
+      <div><label for="lMinat">Minat model</label>
+      <select id="lMinat"><option>Belum tahu</option><option>Atto 1</option><option>Atto 2</option><option>Atto 3</option><option>M6</option><option>Seal</option><option>Sealion 7</option><option>Denza D9</option><option>Denza Z9 GT</option></select></div>
+    </div>
+    <label for="lEvent">Nama event / tag (opsional)</label>
+    <input id="lEvent" placeholder="Contoh: Pameran Nipah Des">
+    <span class="lbl" id="lSapaanL">WA sapaan otomatis</span>
+    <div class="seg" id="lSapaan" role="group" aria-labelledby="lSapaanL"><button class="on" aria-pressed="true" data-v="Ya, antrekan WA sapaan">Antrekan WA</button><button aria-pressed="false" data-v="Tidak, input saja">Input saja</button></div>
+    <button class="cta" id="btnLead">Simpan lead</button>
+    <div class="out" id="leadOut" role="status"></div>
+  </div>
+</section>
+
+<section class="view" id="v-spk" aria-labelledby="hdrTitle">
+  <div class="card">
+    <h2>SPK baru</h2>
+    <p class="hint">Preview SPK masuk ke Telegram. Tekan ✅ Isi ke Odoo di sana untuk menyimpan. Setelah tercatat di Odoo, quotation idncrm dibuat otomatis.</p>
+    <label for="sFoto">Foto KTP pembeli</label>
+    <div class="photo"><input type="file" id="sFoto" accept="image/*" capture="environment"><img id="sPrev" width="96" height="64" alt="Pratinjau KTP"></div>
+    <div class="two">
+      <div><label for="sHp">No HP / WA</label><input id="sHp" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+      <div><label for="sEmail">Email (opsional)</label><input id="sEmail" inputmode="email"></div>
+    </div>
+
+    <div class="group">
+      <p class="group-t">Unit</p>
+      <div class="two">
+        <div><label for="sModel">Model</label><select id="sModel"><option>Atto 1</option><option>Atto 2</option><option>Atto 3</option><option>Dolphin</option><option>M6</option><option>Seal</option><option>Sealion 7</option><option>TiTAN 7 DM</option><option>Denza D9</option><option>Denza Z9 GT</option></select></div>
+        <div><label for="sVarian">Varian</label><input id="sVarian" placeholder="Dynamic / Premium"></div>
+      </div>
+      <label for="sWarna">Warna</label><input id="sWarna" placeholder="Apricity White">
+    </div>
+
+    <div class="group">
+      <p class="group-t">Pembayaran</p>
+      <span class="lbl" id="sBayarL">Cara bayar</span>
+      <div class="seg" id="sBayar" role="group" aria-labelledby="sBayarL"><button class="on" aria-pressed="true" data-v="cash">Cash</button><button aria-pressed="false" data-v="credit">Kredit</button></div>
+      <div id="kreditBox" style="display:none">
+        <div class="two">
+          <div><label for="sLeasing">Leasing</label><input id="sLeasing" placeholder="ACC / BCA Finance"></div>
+          <div><label for="sTenor">Tenor</label><input id="sTenor" placeholder="5 tahun"></div>
+        </div>
+        <label for="sDp">DP</label><input id="sDp" placeholder="30% / 70jt">
+      </div>
+      <label for="sBf">Booking fee</label><input id="sBf" placeholder="5jt">
+      <label for="sCat">Catatan lain (sumber dana, tujuan beli, STNK a.n.)</label>
+      <textarea id="sCat" style="min-height:84px" placeholder="gaji 15jt, untuk keluarga, STNK atas nama pembeli"></textarea>
+    </div>
+
+    <details id="sManual">
+      <summary>Isi data KTP manual (kalau foto susah dibaca)</summary>
+      <div class="two"><div><label for="kNik">NIK</label><input id="kNik" inputmode="numeric" maxlength="16"></div><div><label for="kNama">Nama</label><input id="kNama"></div></div>
+      <div class="two"><div><label for="kTmp">Tempat lahir</label><input id="kTmp"></div><div><label for="kTgl">Tanggal lahir</label><input id="kTgl" type="date"></div></div>
+      <div class="two"><div><label for="kJk">Jenis kelamin</label><select id="kJk"><option value="">-</option><option>LAKI-LAKI</option><option>PEREMPUAN</option></select></div><div><label for="kAgama">Agama</label><input id="kAgama"></div></div>
+      <label for="kAlamat">Alamat</label><input id="kAlamat">
+      <div class="two"><div><label for="kRt">RT</label><input id="kRt" inputmode="numeric"></div><div><label for="kRw">RW</label><input id="kRw" inputmode="numeric"></div></div>
+      <div class="two"><div><label for="kKel">Kelurahan</label><input id="kKel"></div><div><label for="kKec">Kecamatan</label><input id="kKec"></div></div>
+      <div class="two"><div><label for="kKota">Kota</label><input id="kKota" value="KOTA MAKASSAR"></div><div><label for="kKerja">Pekerjaan</label><input id="kKerja"></div></div>
+    </details>
+    <button class="cta" id="btnSpk">Kirim SPK ke Telegram</button>
+    <div class="out" id="spkOut" role="status"></div>
+  </div>
+</section>
+
+<section class="view" id="v-idn" aria-labelledby="hdrTitle">
+  <div class="card">
+    <h2>Lead ke idncrm</h2>
+    <p class="hint">Lead masuk sampai status In communication.</p>
+    <div class="idnhead" aria-hidden="true"><span>Nama</span><span>No HP</span><span>Level</span><span></span></div>
+    <div id="idnRows"></div>
+    <button class="add" id="btnAddRow">+ Tambah baris</button>
+    <label for="idnCat">Catatan follow-up (opsional, untuk semua baris)</label>
+    <input id="idnCat" placeholder="Kosong = kirim program bulan ini">
+    <button class="cta" id="btnIdn">Input ke idncrm</button>
+    <div class="out" id="idnOut" role="status"></div>
+  </div>
+  <div class="card">
+    <h2>Input otomatis harian</h2>
+    <p class="hint">Normalnya jalan tiap 16.00 WITA, maksimal 7 lead dari WA yang terkirim. Tombol ini menjalankannya sekarang.</p>
+    <button class="cta alt" id="btnIdnAuto">Jalankan sekarang</button>
+    <div class="out" id="idnAutoOut" role="status"></div>
+  </div>
+</section>
+</main>
+</div>
+
+<nav id="nav" style="display:none" aria-label="Menu utama"><div class="in">
+  <button data-v="dash" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Dashboard</button>
+  <button data-v="lead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Lead</button>
+  <button data-v="spk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>SPK</button>
+  <button data-v="idn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>idncrm</button>
+</div></nav>
+
+<script>
+(function(){
+var API='https://n8n.srv1955808.hstgr.cloud/webhook/awi-app-api';
+var T=null; try{T=localStorage.getItem('awi_t')}catch(e){}
+var hh=(location.hash||'').slice(1); if(/^[0-9a-f]{48}$/.test(hh)){T=hh;try{localStorage.setItem('awi_t',T)}catch(e){};try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+var TITLES={dash:'Dashboard',lead:'Input Lead',spk:'Input SPK',idn:'Input idncrm'};
+var cur='dash', dashLoaded=false;
+var WA_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg>';
+
+function show(el,msg,err){el.textContent=msg;el.className='out on'+(err?' err':'')}
+function api(action,data){
+  var body=Object.assign({action:action,token:T},data||{});
+  return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json().catch(function(){return {error:'respon_rusak',message:'Server membalas tidak terbaca ('+r.status+')'}}).then(function(j){j._s=r.status;return j})})
+    .then(function(j){if(j._s===401&&action!=='login'){logout();throw new Error('Sesi habis, masuk lagi dengan PIN.')}return j});
+}
+function logout(){T=null;try{localStorage.removeItem('awi_t')}catch(e){};$('app').style.display='none';$('nav').style.display='none';$('login').classList.add('on')}
+function enter(){ $('login').classList.remove('on');$('app').style.display='block';$('nav').style.display='block';go(cur);}
+function hari(){try{return new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Makassar'})}catch(e){return 'BYD Haka Karebosi'}}
+function go(v){cur=v;document.querySelectorAll('#app .view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});
+  document.querySelectorAll('nav button').forEach(function(b){var on=b.dataset.v===v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $('hdrTitle').textContent=TITLES[v];$('hdrSub').textContent=v==='dash'?hari():'BYD Haka Karebosi';$('btnRefresh').style.visibility=v==='dash'?'visible':'hidden';
+  if(v==='dash'&&!dashLoaded)loadDash();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
+
+$('btnLogin').onclick=function(){var p=$('pin').value.trim();var o=$('loginOut');if(!/^\d{6}$/.test(p)){show(o,'PIN harus 6 angka.',1);return}
+  this.disabled=true;var me=this;api('login',{pin:p,ua:navigator.userAgent}).then(function(j){me.disabled=false;
+    if(j.token){T=j.token;try{localStorage.setItem('awi_t',T)}catch(e){};$('pin').value='';o.className='out';enter()}
+    else show(o,j.message||'PIN salah.',1)}).catch(function(e){me.disabled=false;show(o,e.message,1)})};
+$('pin').addEventListener('keyup',function(e){if(e.key==='Enter')$('btnLogin').click()});
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function wa(n){n=String(n||'').replace(/\D/g,'');if(n.indexOf('0')===0)n='62'+n.slice(1);return 'https://wa.me/'+n}
+function tgl(s){if(!s)return '';var d=new Date(s);return d.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Makassar'})}
+function fmt(n){n=Number(n)||0;return n.toLocaleString('id-ID')}
+function rows(el,arr,fn,empty){el.innerHTML=(arr&&arr.length)?arr.map(fn).join(''):'<div class="empty">'+empty+'</div>'}
+var LV={HOT:3,WARM:2,COLD:1,DEAL:3};
+function heat(k){var c=String(k||'').split(' ')[0];return '<span class="heat '+c+' l'+(LV[k]||0)+'" aria-hidden="true"><i></i><i></i><i></i></span>'}
+function waBtn(no,nama){return no?'<a class="wa" href="'+wa(no)+'" target="_blank" rel="noopener" aria-label="Chat WhatsApp '+esc(nama)+'">'+WA_ICON+'WA</a>':''}
+function dashState(s,msg){$('dLoad').classList.toggle('on',s==='load');$('dErr').classList.toggle('on',s==='err');if(msg)$('dErrMsg').textContent=msg;$('v-dash').classList.toggle('v-dash-loading',s==='load');$('v-dash').classList.toggle('v-dash-empty',s==='err'&&!dashLoaded)}
+function loadDash(){ dashState('load');$('btnRefresh').disabled=true;
+  api('dashboard').then(function(j){$('btnRefresh').disabled=false;
+    if(j.error||!j.data){dashState('err',j.message||'Data dashboard gagal dimuat.');return}
+    var d=j.data||{};dashLoaded=true;dashState('');
+    $('dLeadToday').textContent=fmt(d.lead_hari_ini);$('dLeadMonth').textContent=fmt(d.lead_bulan_ini);
+    var w=d.wa_hari_ini||{};$('dWaSent').textContent=fmt(w.terkirim);$('dWaWait').textContent=fmt(w.menunggu);
+    $('dIdnToday').textContent=fmt(d.idn_hari_ini);$('dIdnMonth').textContent=fmt(d.idn_bulan_ini);
+    $('dWaNext').innerHTML=d.wa_berikut?'WA berikutnya <b>'+esc(tgl(d.wa_berikut))+' WITA</b>':'Tidak ada WA terjadwal.';
+    var st=d.lead_status||{};var ord=[['HOT','Hot'],['WARM','Warm'],['COLD','Cold'],['LEADS BARU','Leads baru'],['DEAL','Deal']];
+    var have=ord.filter(function(k){return st[k[0]]!=null});
+    var max=Math.max.apply(null,have.map(function(k){return Number(st[k[0]])||0}).concat([1]));
+    var tot=have.reduce(function(a,k){return a+(Number(st[k[0]])||0)},0);
+    $('dPipeN').textContent=tot?fmt(tot)+' lead':'';
+    $('dStatus').innerHTML=have.length?have.map(function(k){var n=Number(st[k[0]])||0;return '<li class="'+k[0].split(' ')[0]+'"><span class="k">'+heat(k[0])+k[1]+'</span><span class="bar" aria-hidden="true"><i style="width:'+(n/max*100).toFixed(1)+'%"></i></span><span class="c num">'+fmt(n)+'</span></li>'}).join(''):'<li><span class="empty" style="padding:8px 0">Belum ada data status.</span></li>';
+    $('dHotN').textContent=(d.hot&&d.hot.length)?d.hot.length+' teratas':'';
+    rows($('dHot'),d.hot,function(r){return '<div class="item"><div class="who"><div class="n">'+esc(r.nama)+'</div><div class="s">'+esc(r.model_diminati||'Model belum diisi')+' · kontak '+esc(tgl(r.last_contact)||'-')+'</div></div>'+waBtn(r.no_wa,r.nama)+'</div>'},'Belum ada lead HOT. Lead naik ke HOT setelah dinilai dari chat WA.');
+    rows($('dSpk'),d.spk_terakhir,function(r){return '<div class="item"><div class="who"><div class="n">'+esc(r.nama)+'</div><div class="s">'+esc(r.spk)+' · '+esc(tgl(r.created_at))+'</div></div><span class="tag">'+esc(r.idn_code||r.status)+'</span></div>'},'Belum ada SPK yang masuk idncrm.');
+    rows($('dNew'),d.lead_baru,function(r){return '<div class="item"><div class="who"><div class="n">'+esc(r.nama)+'</div><div class="s">'+esc(r.source||'-')+' · '+esc(r.model_diminati||'model -')+' · '+esc(tgl(r.created_at))+'</div></div>'+waBtn(r.no_wa,r.nama)+'</div>'},'Belum ada lead masuk.');
+    $('dUpd').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  }).catch(function(e){$('btnRefresh').disabled=false;dashState('err',e.message||'Koneksi gagal. Cek sinyal lalu coba lagi.')})}
+$('btnRefresh').onclick=loadDash;$('btnRetry').onclick=loadDash;
+
+function seg(id,cb){var g=$(id);g.querySelectorAll('button').forEach(function(b){b.onclick=function(){g.querySelectorAll('button').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');if(cb)cb(b.dataset.v)}})}
+function segVal(id){var b=$(id).querySelector('button.on');return b?b.dataset.v:''}
+seg('lSapaan');seg('sBayar',function(v){$('kreditBox').style.display=v==='credit'?'block':'none'});
+
+function busy(btn,on,label){btn.disabled=on;if(on){btn.dataset.l=btn.textContent;btn.textContent=label||'Memproses...'}else btn.textContent=btn.dataset.l||btn.textContent}
+
+$('btnLead').onclick=function(){var o=$('leadOut'),b=this;var daftar=$('lDaftar').value.trim();
+  if(!daftar){show(o,'Isi minimal satu baris: nama + nomor HP.',1);return}
+  busy(b,true,'Menyimpan ke Odoo...');
+  api('lead',{sumber:$('lSumber').value,event:$('lEvent').value.trim(),daftar:daftar,minat:$('lMinat').value,sapaan:segVal('lSapaan')})
+   .then(function(j){busy(b,false);if(j.error){show(o,j.message,1);return}show(o,j.message);$('lDaftar').value='';dashLoaded=false})
+   .catch(function(e){busy(b,false);show(o,e.message,1)})};
+
+var foto=null;
+$('sFoto').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
+  var m=1600,w=im.width,h=im.height,k=Math.min(1,m/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',.85);foto=u.split(',')[1];$('sPrev').src=u;$('sPrev').classList.add('on')};im.src=rd.result};rd.readAsDataURL(f)};
+
+function v(id){return $(id).value.trim()}
+$('btnSpk').onclick=function(){var o=$('spkOut'),b=this;
+  if(!foto){show(o,'Ambil foto KTP dulu.',1);return}
+  var hp=v('sHp');if(!/^(\+?62|0)8\d{7,12}$/.test(hp.replace(/[\s.-]/g,''))){show(o,'Nomor HP belum benar.',1);return}
+  var bayar=segVal('sBayar');var model=(v('sModel')||$('sModel').value)+(v('sVarian')?' '+v('sVarian'):'');
+  var L=['hp '+hp];if(v('sEmail'))L.push('email '+v('sEmail'));L.push(bayar==='credit'?'kredit':'cash');L.push('model '+model);
+  if(v('sWarna'))L.push('warna '+v('sWarna'));
+  if(bayar==='credit'){if(v('sLeasing'))L.push('leasing '+v('sLeasing'));if(v('sTenor'))L.push('tenor '+v('sTenor'));if(v('sDp'))L.push('dp '+v('sDp'))}
+  if(v('sBf'))L.push('booking fee '+v('sBf'));if(v('sCat'))L.push(v('sCat'));
+  var k={nik:v('kNik'),nama:v('kNama'),tempat_lahir:v('kTmp'),tanggal_lahir:v('kTgl'),jenis_kelamin:v('kJk'),alamat:v('kAlamat'),rt:v('kRt'),rw:v('kRw'),kelurahan:v('kKel'),kecamatan:v('kKec'),kota:v('kKota'),agama:v('kAgama'),pekerjaan:v('kKerja')};
+  var manual=k.nik.length===16&&k.nama;
+  if(manual){Object.assign(k,{no_hp:hp,email:v('sEmail'),cara_bayar:bayar,model:model,warna:v('sWarna'),leasing:v('sLeasing'),tenor:v('sTenor'),dp:v('sDp'),catatan:[v('sBf')?'booking fee '+v('sBf'):'',v('sCat')].filter(Boolean).join('. ')});L.push('KTP '+JSON.stringify(k))}
+  else if(k.nik||k.nama){show(o,'Data KTP manual belum lengkap: NIK 16 digit dan nama wajib diisi, atau kosongkan semuanya.',1);return}
+  busy(b,true,'Mengirim...');
+  api('spk',{foto:foto,teks:L.join('\n')}).then(function(j){busy(b,false);if(j.error){show(o,j.message,1);return}show(o,j.message);
+    foto=null;$('sFoto').value='';$('sPrev').classList.remove('on')}).catch(function(e){busy(b,false);show(o,e.message,1)})};
+
+var rowN=0;
+function addRow(){rowN++;var d=document.createElement('div');d.className='idnrow';
+  d.innerHTML='<input placeholder="Nama" aria-label="Nama baris '+rowN+'"><input placeholder="08xx" inputmode="tel" aria-label="No HP baris '+rowN+'"><select aria-label="Level baris '+rowN+'"><option>warm</option><option>hot</option><option>cold</option></select><button aria-label="Hapus baris '+rowN+'">×</button>';
+  d.querySelector('button').onclick=function(){d.remove()};$('idnRows').appendChild(d)}
+addRow();$('btnAddRow').onclick=function(){addRow();var r=$('idnRows').lastChild;if(r)r.querySelector('input').focus()};
+$('btnIdn').onclick=function(){var o=$('idnOut'),b=this;var cat=v('idnCat').replace(/[|;]/g,',');
+  var L=[];$('idnRows').querySelectorAll('.idnrow').forEach(function(r){var f=r.querySelectorAll('input,select');var n=f[0].value.trim().replace(/[|;]/g,' '),h=f[1].value.trim();if(n&&h)L.push([n,h,f[2].value].concat(cat?[cat]:[]).join(' | '))});
+  if(!L.length){show(o,'Isi minimal satu baris nama + nomor HP.',1);return}
+  busy(b,true,'Input ke idncrm... (bisa 1-2 menit)');
+  api('idn',{baris:L.join('\n')}).then(function(j){busy(b,false);if(j.error){show(o,j.message,1);return}show(o,j.message);
+    $('idnRows').innerHTML='';addRow();dashLoaded=false}).catch(function(e){busy(b,false);show(o,e.message,1)})};
+$('btnIdnAuto').onclick=function(){var o=$('idnAutoOut'),b=this;busy(b,true);
+  api('idn_auto').then(function(j){busy(b,false);show(o,j.message,!!j.error)}).catch(function(e){busy(b,false);show(o,e.message,1)})};
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+var instEv=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEv=e;$('installBar').classList.add('on')});
+window.addEventListener('appinstalled',function(){instEv=null;$('installBar').classList.remove('on')});
+$('btnInstall').onclick=function(){if(!instEv)return;instEv.prompt();instEv.userChoice.then(function(){instEv=null;$('installBar').classList.remove('on')})};
+
+if(T)enter();else $('login').classList.add('on');
+})();
+</script>
+</body>
+</html>
