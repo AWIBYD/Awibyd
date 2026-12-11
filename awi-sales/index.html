@@ -281,23 +281,25 @@ nav button.on{color:var(--acc);background:var(--acc-soft)}
 </section>
 
 <section class="view" id="v-spk" aria-labelledby="hdrTitle">
+  <div class="state load" id="oLoad" role="status"><span>Mengambil daftar customer &amp; unit dari Odoo...</span><span class="spin" aria-hidden="true"></span></div>
+  <div class="state err" id="oErr" role="alert"><span id="oErrMsg">Daftar pilihan gagal dimuat.</span><button class="btn-line" id="btnOpsi">Coba lagi</button></div>
   <div class="card">
     <h2>SPK baru</h2>
-    <p class="hint">Preview SPK masuk ke Telegram. Tekan ✅ Isi ke Odoo di sana untuk menyimpan. Setelah tercatat di Odoo, quotation idncrm dibuat otomatis.</p>
+    <p class="hint">Cukup foto KTP dan pilih dari daftar. Preview SPK masuk ke Telegram, tekan ✅ Isi ke Odoo di sana.</p>
     <label for="sFoto">Foto KTP pembeli</label>
     <div class="photo"><input type="file" id="sFoto" accept="image/*" capture="environment"><img id="sPrev" width="96" height="64" alt="Pratinjau KTP"></div>
-    <div class="two">
-      <div><label for="sHp">No HP / WA</label><input id="sHp" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
-      <div><label for="sEmail">Email (opsional)</label><input id="sEmail" inputmode="email"></div>
+
+    <div class="group">
+      <p class="group-t">Customer</p>
+      <label for="sCust">Pilih customer (dari lead CRM)</label>
+      <select id="sCust"><option value="">Memuat daftar...</option></select>
+      <div id="hpBox" style="display:none"><label for="sHp">No HP / WA customer</label><input id="sHp" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
     </div>
 
     <div class="group">
       <p class="group-t">Unit</p>
-      <div class="two">
-        <div><label for="sModel">Model</label><select id="sModel"><option>Atto 1</option><option>Atto 2</option><option>Atto 3</option><option>Dolphin</option><option>M6</option><option>Seal</option><option>Sealion 7</option><option>TiTAN 7 DM</option><option>Denza D9</option><option>Denza Z9 GT</option></select></div>
-        <div><label for="sVarian">Varian</label><input id="sVarian" placeholder="Dynamic / Premium"></div>
-      </div>
-      <label for="sWarna">Warna</label><input id="sWarna" placeholder="Apricity White">
+      <label for="sModel">Model</label><select id="sModel"><option value="">Pilih model</option></select>
+      <label for="sUnit">Tipe &amp; warna (katalog Odoo)</label><select id="sUnit" disabled><option value="">Pilih model dulu</option></select>
     </div>
 
     <div class="group">
@@ -305,26 +307,51 @@ nav button.on{color:var(--acc);background:var(--acc-soft)}
       <span class="lbl" id="sBayarL">Cara bayar</span>
       <div class="seg" id="sBayar" role="group" aria-labelledby="sBayarL"><button class="on" aria-pressed="true" data-v="cash">Cash</button><button aria-pressed="false" data-v="credit">Kredit</button></div>
       <div id="kreditBox" style="display:none">
+        <label for="sLeasing">Leasing</label>
+        <select id="sLeasing"><option value="">Pilih leasing</option><option>ACC</option><option>Adira Finance</option><option>BCA Finance</option><option>KKB BCA</option><option>Mandiri Tunas Finance (MTF)</option><option>Mandiri Utama Finance (MUF)</option><option value="LAIN">Leasing lain (isi di Odoo)</option></select>
         <div class="two">
-          <div><label for="sLeasing">Leasing</label><input id="sLeasing" placeholder="ACC / BCA Finance"></div>
-          <div><label for="sTenor">Tenor</label><input id="sTenor" placeholder="5 tahun"></div>
+          <div><label for="sTenor">Tenor</label><select id="sTenor"><option value="">Pilih</option><option>1 tahun</option><option>2 tahun</option><option>3 tahun</option><option>4 tahun</option><option>5 tahun</option><option>6 tahun</option><option>7 tahun</option></select></div>
+          <div><label for="sDp">DP</label><select id="sDp"><option value="">Pilih</option><option>10%</option><option>15%</option><option>20%</option><option>25%</option><option>30%</option><option>35%</option><option>40%</option><option>50%</option></select></div>
         </div>
-        <label for="sDp">DP</label><input id="sDp" placeholder="30% / 70jt">
       </div>
-      <label for="sBf">Booking fee</label><input id="sBf" placeholder="5jt">
-      <label for="sCat">Catatan lain (sumber dana, tujuan beli, STNK a.n.)</label>
-      <textarea id="sCat" style="min-height:84px" placeholder="gaji 15jt, untuk keluarga, STNK atas nama pembeli"></textarea>
+      <label for="sBf">Booking fee</label>
+      <select id="sBf"><option value="">Pilih</option><option>1 juta</option><option>2 juta</option><option>3 juta</option><option>5 juta</option><option>10 juta</option><option>15 juta</option><option>20 juta</option></select>
+    </div>
+
+    <div class="group">
+      <p class="group-t">Profil pembeli (dropdown Odoo)</p>
+      <div class="two">
+        <div><label for="pTipe">Tipe customer</label><select id="pTipe"><option>RETAIL</option><option>PERUSAHAAN</option><option>PEMERINTAH</option></select></div>
+        <div><label for="pStatus">Status pembeli</label><select id="pStatus"><option value="">Pilih</option><option value="PERTAMA">Pertama kali beli</option><option value="TAMBAHAN">Tambahan</option><option value="PENGGANTI">Pengganti</option></select></div>
+      </div>
+      <div class="two">
+        <div><label for="pDana">Sumber dana</label><select id="pDana"><option value="">Pilih</option><option>DIRI SENDIRI</option><option>KANTOR</option><option>CSR</option><option>ORANG TUA</option><option>SUAMI/ISTRI</option><option>LAIN-LAIN</option></select></div>
+        <div><label for="pHub">Hubungan pemesan</label><select id="pHub"><option>DIRI SENDIRI</option><option>ISTRI</option><option>SUAMI</option><option>ADIK</option><option>OWNER</option><option>STAFF</option></select></div>
+      </div>
+      <div class="two">
+        <div><label for="pInc">Penghasilan / bulan</label><select id="pInc"><option value="">Pilih</option><option value="5">&lt; 5 jt</option><option value="8">6-9 jt</option><option value="12">10-14 jt</option><option value="17">15-19 jt</option><option value="22">20-25 jt</option><option value="30">&gt; 25 jt</option></select></div>
+        <div><label for="pExp">Pengeluaran / bulan</label><select id="pExp"><option value="">Pilih</option><option value="5">&lt; 5 jt</option><option value="8">6-9 jt</option><option value="12">10-14 jt</option><option value="17">15-19 jt</option><option value="22">20-25 jt</option><option value="30">&gt; 25 jt</option></select></div>
+      </div>
+      <div class="two">
+        <div><label for="pTujuan">Tujuan beli</label><select id="pTujuan"><option value="">Pilih</option><option>SAYA SENDIRI</option><option>ANAK SAYA</option><option>PASANGAN</option><option>KELUARGA</option><option>TEMAN</option><option>PERUSAHAAN</option><option>PEMERINTAHAN</option><option>RENTAL</option></select></div>
+        <div><label for="pPutus">Pengambil keputusan</label><select id="pPutus"><option value="">Pilih</option><option>SAYA SENDIRI</option><option>ANAK SAYA</option><option>PASANGAN</option><option>KELUARGA</option><option>TEMAN</option><option>PERUSAHAAN</option><option>PEMERINTAHAN</option></select></div>
+      </div>
+      <label for="pStnk">STNK atas nama</label>
+      <select id="pStnk"><option value="1">Pembeli (sama dengan KTP)</option><option value="0">Orang lain / perusahaan (isi di Odoo)</option></select>
     </div>
 
     <details id="sManual">
-      <summary>Isi data KTP manual (kalau foto susah dibaca)</summary>
+      <summary>Data KTP manual (kalau foto susah dibaca)</summary>
+      <p class="hint">NIK, nama, dan alamat jalan tetap diketik karena tidak ada daftarnya. Sisanya pilih.</p>
       <div class="two"><div><label for="kNik">NIK</label><input id="kNik" inputmode="numeric" maxlength="16"></div><div><label for="kNama">Nama</label><input id="kNama"></div></div>
-      <div class="two"><div><label for="kTmp">Tempat lahir</label><input id="kTmp"></div><div><label for="kTgl">Tanggal lahir</label><input id="kTgl" type="date"></div></div>
-      <div class="two"><div><label for="kJk">Jenis kelamin</label><select id="kJk"><option value="">-</option><option>LAKI-LAKI</option><option>PEREMPUAN</option></select></div><div><label for="kAgama">Agama</label><input id="kAgama"></div></div>
-      <label for="kAlamat">Alamat</label><input id="kAlamat">
-      <div class="two"><div><label for="kRt">RT</label><input id="kRt" inputmode="numeric"></div><div><label for="kRw">RW</label><input id="kRw" inputmode="numeric"></div></div>
-      <div class="two"><div><label for="kKel">Kelurahan</label><input id="kKel"></div><div><label for="kKec">Kecamatan</label><input id="kKec"></div></div>
-      <div class="two"><div><label for="kKota">Kota</label><input id="kKota" value="KOTA MAKASSAR"></div><div><label for="kKerja">Pekerjaan</label><input id="kKerja"></div></div>
+      <div class="two"><div><label for="kTmp">Tempat lahir</label><select id="kTmp"></select></div><div><label for="kTgl">Tanggal lahir</label><input id="kTgl" type="date"></div></div>
+      <div class="two"><div><label for="kJk">Jenis kelamin</label><select id="kJk"><option value="">Pilih</option><option>LAKI-LAKI</option><option>PEREMPUAN</option></select></div><div><label for="kAgama">Agama</label><select id="kAgama"><option value="">Pilih</option><option>ISLAM</option><option>KRISTEN</option><option>KATOLIK</option><option>HINDU</option><option>BUDHA</option><option>KONGHUCU</option></select></div></div>
+      <label for="kAlamat">Alamat (jalan)</label><input id="kAlamat">
+      <div class="two"><div><label for="kRt">RT</label><select id="kRt"></select></div><div><label for="kRw">RW</label><select id="kRw"></select></div></div>
+      <label for="kKota">Kota / kabupaten</label><select id="kKota"></select>
+      <div class="two"><div><label for="kKec">Kecamatan</label><select id="kKec"><option value="">Memuat...</option></select></div><div><label for="kKel">Kelurahan</label><select id="kKel" disabled><option value="">Pilih kecamatan dulu</option></select></div></div>
+      <label for="kKerja">Pekerjaan</label>
+      <select id="kKerja"><option value="">Pilih</option><option>KARYAWAN SWASTA</option><option>WIRASWASTA</option><option>PEGAWAI NEGERI SIPIL (PNS)</option><option>KARYAWAN BUMN</option><option>TENTARA NASIONAL INDONESIA (TNI)</option><option>KEPOLISIAN RI (POLRI)</option><option>PEDAGANG</option><option>DOKTER</option><option>GURU</option><option>DOSEN</option><option>PENSIUNAN</option><option>MENGURUS RUMAH TANGGA</option><option>PELAJAR/MAHASISWA</option><option>PETANI/PEKEBUN</option><option>BURUH HARIAN LEPAS</option><option>LAINNYA</option></select>
     </details>
     <button class="cta" id="btnSpk">Kirim SPK ke Telegram</button>
     <div class="out" id="spkOut" role="status"></div>
@@ -383,7 +410,7 @@ function hari(){try{return new Date().toLocaleDateString('id-ID',{weekday:'long'
 function go(v){cur=v;document.querySelectorAll('#app .view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});
   document.querySelectorAll('nav button').forEach(function(b){var on=b.dataset.v===v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('hdrTitle').textContent=TITLES[v];$('hdrSub').textContent=v==='dash'?hari():'BYD Haka Karebosi';$('btnRefresh').style.visibility=v==='dash'?'visible':'hidden';
-  if(v==='dash'&&!dashLoaded)loadDash();window.scrollTo(0,0)}
+  if(v==='dash'&&!dashLoaded)loadDash();if(v==='spk'&&!opsiOk)loadOpsi();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
 
 $('btnLogin').onclick=function(){var p=$('pin').value.trim();var o=$('loginOut');if(!/^\d{6}$/.test(p)){show(o,'PIN harus 6 angka.',1);return}
@@ -442,18 +469,65 @@ $('sFoto').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var 
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',.85);foto=u.split(',')[1];$('sPrev').src=u;$('sPrev').classList.add('on')};im.src=rd.result};rd.readAsDataURL(f)};
 
 function v(id){return $(id).value.trim()}
-$('btnSpk').onclick=function(){var o=$('spkOut'),b=this;
-  if(!foto){show(o,'Ambil foto KTP dulu.',1);return}
-  var hp=v('sHp');if(!/^(\+?62|0)8\d{7,12}$/.test(hp.replace(/[\s.-]/g,''))){show(o,'Nomor HP belum benar.',1);return}
-  var bayar=segVal('sBayar');var model=(v('sModel')||$('sModel').value)+(v('sVarian')?' '+v('sVarian'):'');
-  var L=['hp '+hp];if(v('sEmail'))L.push('email '+v('sEmail'));L.push(bayar==='credit'?'kredit':'cash');L.push('model '+model);
-  if(v('sWarna'))L.push('warna '+v('sWarna'));
-  if(bayar==='credit'){if(v('sLeasing'))L.push('leasing '+v('sLeasing'));if(v('sTenor'))L.push('tenor '+v('sTenor'));if(v('sDp'))L.push('dp '+v('sDp'))}
-  if(v('sBf'))L.push('booking fee '+v('sBf'));if(v('sCat'))L.push(v('sCat'));
-  var k={nik:v('kNik'),nama:v('kNama'),tempat_lahir:v('kTmp'),tanggal_lahir:v('kTgl'),jenis_kelamin:v('kJk'),alamat:v('kAlamat'),rt:v('kRt'),rw:v('kRw'),kelurahan:v('kKel'),kecamatan:v('kKec'),kota:v('kKota'),agama:v('kAgama'),pekerjaan:v('kKerja')};
-  var manual=k.nik.length===16&&k.nama;
-  if(manual){Object.assign(k,{no_hp:hp,email:v('sEmail'),cara_bayar:bayar,model:model,warna:v('sWarna'),leasing:v('sLeasing'),tenor:v('sTenor'),dp:v('sDp'),catatan:[v('sBf')?'booking fee '+v('sBf'):'',v('sCat')].filter(Boolean).join('. ')});L.push('KTP '+JSON.stringify(k))}
-  else if(k.nik||k.nama){show(o,'Data KTP manual belum lengkap: NIK 16 digit dan nama wajib diisi, atau kosongkan semuanya.',1);return}
+function opt(sel,list,ph){sel.innerHTML=(ph!=null?'<option value="">'+esc(ph)+'</option>':'')+list.map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>'}).join('')}
+var KOTA=['KOTA MAKASSAR','KABUPATEN GOWA','KABUPATEN MAROS','KABUPATEN TAKALAR','KABUPATEN PANGKAJENE DAN KEPULAUAN','KABUPATEN BARRU','KOTA PAREPARE','KABUPATEN PINRANG','KABUPATEN SIDENRENG RAPPANG','KABUPATEN ENREKANG','KABUPATEN TANA TORAJA','KABUPATEN TORAJA UTARA','KABUPATEN LUWU','KOTA PALOPO','KABUPATEN LUWU UTARA','KABUPATEN LUWU TIMUR','KABUPATEN WAJO','KABUPATEN SOPPENG','KABUPATEN BONE','KABUPATEN SINJAI','KABUPATEN BULUKUMBA','KABUPATEN BANTAENG','KABUPATEN JENEPONTO','KABUPATEN KEPULAUAN SELAYAR'];
+var KOTA_ID={MAKASSAR:420,GOWA:404,MAROS:407,TAKALAR:403,'PANGKAJENE DAN KEPULAUAN':408,BARRU:409,PAREPARE:421,PINRANG:413,'SIDENRENG RAPPANG':412,ENREKANG:414,'TANA TORAJA':416,'TORAJA UTARA':419,LUWU:415,PALOPO:422,'LUWU UTARA':417,'LUWU TIMUR':418,WAJO:411,SOPPENG:410,BONE:406,SINJAI:405,BULUKUMBA:400,BANTAENG:401,JENEPONTO:402,'KEPULAUAN SELAYAR':399};
+function kotaId(k){return KOTA_ID[String(k).replace(/^(KABUPATEN|KOTA)\s+/,'')]||0}
+opt($('kKota'),KOTA.map(function(k){return [k,k]}));
+opt($('kTmp'),KOTA.map(function(k){var n=k.replace(/^(KABUPATEN|KOTA)\s+/,'');return [n,n]}).concat([['LUAR SULAWESI SELATAN','Luar Sulawesi Selatan']]),'Pilih');
+var nums=function(n){var a=[];for(var i=1;i<=n;i++){var x=('00'+i).slice(-3);a.push([x,x])}return a};
+opt($('kRt'),nums(30),'Pilih');opt($('kRw'),nums(20),'Pilih');
+
+var O={leads:[],units:[],kec:[],kel:[]},opsiOk=false;
+function oState(s,m){$('oLoad').classList.toggle('on',s==='load');$('oErr').classList.toggle('on',s==='err');if(m)$('oErrMsg').textContent=m}
+function isiKec(){opt($('kKec'),O.kec.map(function(k){return [k.id,k.n]}),O.kec.length?'Pilih':'Tidak ada data kecamatan');$('kKel').disabled=true;opt($('kKel'),[],'Pilih kecamatan dulu')}
+function loadOpsi(city){oState('load');
+  return api('spk_opsi',city?{city_id:city}:{}).then(function(j){
+    if(j.error||!j.data){oState('err',j.message||'Daftar pilihan gagal dimuat.');return}
+    var d=j.data;oState('');
+    if(!city||!opsiOk){O.leads=d.leads||[];O.units=d.units||[];
+      var grp={HOT:'Lead HOT',DEAL:'Deal',WARM:'Warm',LAIN:'Lead baru'},by={};
+      O.leads.forEach(function(r,i){var g=grp[r.s]?r.s:'LAIN';(by[g]=by[g]||[]).push('<option value="'+i+'">'+esc(r.n)+' · '+esc(r.w)+(r.m?' · '+esc(r.m):'')+'</option>')});
+      $('sCust').innerHTML='<option value="">Pilih customer</option>'+['HOT','DEAL','WARM','LAIN'].filter(function(g){return by[g]}).map(function(g){return '<optgroup label="'+grp[g]+'">'+by[g].join('')+'</optgroup>'}).join('')+'<option value="baru">Nomor belum ada di daftar</option>';
+      var mods=[];O.units.forEach(function(u){if(mods.indexOf(u.m)<0)mods.push(u.m)});mods.sort();
+      opt($('sModel'),mods.map(function(m){return [m,m]}),mods.length?'Pilih model':'Katalog Odoo kosong');}
+    O.kec=d.kec||[];O.kel=d.kel||[];isiKec();opsiOk=true;
+  }).catch(function(e){oState('err',e.message||'Koneksi gagal.')})}
+$('btnOpsi').onclick=function(){loadOpsi()};
+$('sCust').onchange=function(){$('hpBox').style.display=this.value==='baru'?'block':'none';
+  var r=O.leads[this.value];if(r&&r.m){var ms=[].slice.call($('sModel').options).map(function(o){return o.value});
+    var hit=ms.filter(function(m){return m&&r.m.toUpperCase().replace(/\s/g,'').indexOf(m.toUpperCase().replace(/^BYD\s*/,'').replace(/\s/g,''))>=0});
+    if(hit.length&&!$('sModel').value){$('sModel').value=hit.sort(function(a,b){return b.length-a.length})[0];$('sModel').onchange()}}};
+$('sModel').onchange=function(){var m=this.value,u=$('sUnit');
+  var list=O.units.filter(function(x){return x.m===m}).sort(function(a,b){return a.n.localeCompare(b.n)});
+  u.disabled=!list.length;opt(u,list.map(function(x){return [x.id,x.n.replace(/^\[[^\]]*\]\s*/,'')]}),list.length?'Pilih tipe & warna':'Pilih model dulu');
+  if(list.length===1)u.value=list[0].id};
+$('kKota').onchange=function(){var id=kotaId(this.value);opt($('kKec'),[],'Memuat...');loadOpsi(id||420)};
+$('kKec').onchange=function(){var k=Number(this.value),l=O.kel.filter(function(x){return x.k===k});$('kKel').disabled=!l.length;opt($('kKel'),l.map(function(x){return [x.id,x.n]}),l.length?'Pilih':'Pilih kecamatan dulu')};
+function selTxt(id){var s=$(id);return s.value?s.options[s.selectedIndex].text:''}
+
+$('btnSpk').onclick=function(){var o=$('spkOut'),b=this,miss=[];
+  if(!foto)miss.push('foto KTP');
+  var c=$('sCust').value,hp='';
+  if(c==='baru'){hp=v('sHp');if(!/^(\+?62|0)8\d{7,12}$/.test(hp.replace(/[\s.-]/g,'')))miss.push('nomor HP yang benar')}
+  else if(O.leads[c])hp=O.leads[c].w;else miss.push('customer');
+  var unit=O.units.filter(function(x){return String(x.id)===$('sUnit').value})[0];if(!unit)miss.push('tipe & warna unit');
+  var bayar=segVal('sBayar');
+  if(bayar==='credit'){if(!v('sLeasing'))miss.push('leasing');if(!v('sTenor'))miss.push('tenor');if(!v('sDp'))miss.push('DP')}
+  if(!v('sBf'))miss.push('booking fee');
+  [['pStatus','status pembeli'],['pDana','sumber dana'],['pInc','penghasilan'],['pExp','pengeluaran'],['pTujuan','tujuan beli'],['pPutus','pengambil keputusan']].forEach(function(x){if(!v(x[0]))miss.push(x[1])});
+  if(miss.length){show(o,'Belum dipilih: '+miss.join(', ')+'.',1);return}
+  var leasing=v('sLeasing')==='LAIN'?'':v('sLeasing');var stnk=v('pStnk')==='1';
+  var L=['hp '+hp,bayar==='credit'?'kredit':'cash','model '+unit.n];
+  if(bayar==='credit'){if(leasing)L.push('leasing '+leasing);L.push('tenor '+v('sTenor'));L.push('dp '+v('sDp'))}
+  L.push('booking fee '+v('sBf'));
+  L.push('tipe customer '+v('pTipe'));L.push('status pembeli '+v('pStatus'));L.push('sumber dana '+v('pDana'));
+  L.push('penghasilan '+v('pInc')+' juta per bulan');L.push('pengeluaran '+v('pExp')+' juta per bulan');
+  L.push('tujuan beli '+v('pTujuan'));L.push('pengambil keputusan '+v('pPutus'));L.push('hubungan pemesan '+v('pHub'));
+  L.push(stnk?'STNK atas nama pembeli':'STNK atas nama orang lain');
+  var k={nik:v('kNik'),nama:v('kNama').toUpperCase(),tempat_lahir:v('kTmp'),tanggal_lahir:v('kTgl'),jenis_kelamin:v('kJk'),alamat:v('kAlamat').toUpperCase(),rt:v('kRt'),rw:v('kRw'),kelurahan:selTxt('kKel'),kecamatan:selTxt('kKec'),kota:v('kKota'),agama:v('kAgama'),pekerjaan:v('kKerja')};
+  if(k.nik.length===16&&k.nama){Object.assign(k,{no_hp:hp,email:'',cara_bayar:bayar,model:unit.n,warna:'',leasing:leasing,tenor:v('sTenor'),dp:v('sDp'),sumber_dana:v('pDana'),penghasilan_juta:Number(v('pInc')),pengeluaran_juta:Number(v('pExp')),tujuan_beli:v('pTujuan'),pengambil_keputusan:v('pPutus'),status_pembeli:v('pStatus'),tipe_customer:v('pTipe'),hubungan_pemesan:v('pHub'),stnk_atas_nama_pembeli:stnk,catatan:'booking fee '+v('sBf')});L.push('KTP '+JSON.stringify(k))}
+  else if(k.nik||k.nama){show(o,'Data KTP manual belum lengkap: NIK 16 digit dan nama wajib diisi, atau kosongkan keduanya.',1);return}
   busy(b,true,'Mengirim...');
   api('spk',{foto:foto,teks:L.join('\n')}).then(function(j){busy(b,false);if(j.error){show(o,j.message,1);return}show(o,j.message);
     foto=null;$('sFoto').value='';$('sPrev').classList.remove('on')}).catch(function(e){busy(b,false);show(o,e.message,1)})};
