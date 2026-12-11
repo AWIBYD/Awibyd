@@ -149,6 +149,7 @@ input[type=file]{padding:10px;font-size:14px}
 .cta:disabled{opacity:.55;filter:none;transform:none}
 .cta.alt{background:none;color:var(--acc);border:1.5px solid var(--acc)}
 .cta.alt:hover{background:var(--acc-soft)}
+.prev{white-space:pre-wrap;font-size:14px;line-height:1.55;background:var(--field);border:1px solid var(--line);border-radius:var(--r-s);padding:12px 14px;margin-top:12px;max-height:60vh;overflow:auto}
 .hint{color:var(--mut);font-size:13px;line-height:1.5;margin:8px 0 0}
 .out{white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--acc-soft);color:var(--ink);border-radius:var(--r-s);padding:12px 14px;margin-top:14px;display:none}
 .out.on{display:block}
@@ -285,7 +286,7 @@ nav button.on{color:var(--acc);background:var(--acc-soft)}
   <div class="state err" id="oErr" role="alert"><span id="oErrMsg">Daftar pilihan gagal dimuat.</span><button class="btn-line" id="btnOpsi">Coba lagi</button></div>
   <div class="card">
     <h2>SPK baru</h2>
-    <p class="hint">Cukup foto KTP dan pilih dari daftar. Preview SPK masuk ke Telegram, tekan ✅ Isi ke Odoo di sana.</p>
+    <p class="hint">Foto KTP dan pilih dari daftar. KTP dibaca otomatis, cek preview-nya di bawah, lalu tekan Isi ke Odoo.</p>
     <label for="sFoto">Foto KTP pembeli</label>
     <div class="photo"><input type="file" id="sFoto" accept="image/*" capture="environment"><img id="sPrev" width="96" height="64" alt="Pratinjau KTP"></div>
 
@@ -353,8 +354,18 @@ nav button.on{color:var(--acc);background:var(--acc-soft)}
       <label for="kKerja">Pekerjaan</label>
       <select id="kKerja"><option value="">Pilih</option><option>KARYAWAN SWASTA</option><option>WIRASWASTA</option><option>PEGAWAI NEGERI SIPIL (PNS)</option><option>KARYAWAN BUMN</option><option>TENTARA NASIONAL INDONESIA (TNI)</option><option>KEPOLISIAN RI (POLRI)</option><option>PEDAGANG</option><option>DOKTER</option><option>GURU</option><option>DOSEN</option><option>PENSIUNAN</option><option>MENGURUS RUMAH TANGGA</option><option>PELAJAR/MAHASISWA</option><option>PETANI/PEKEBUN</option><option>BURUH HARIAN LEPAS</option><option>LAINNYA</option></select>
     </details>
-    <button class="cta" id="btnSpk">Kirim SPK ke Telegram</button>
+    <button class="cta" id="btnSpk">Baca KTP &amp; lihat preview</button>
     <div class="out" id="spkOut" role="status"></div>
+  </div>
+  <div class="card" id="spkPrev" style="display:none" aria-labelledby="hPrev">
+    <h2 id="hPrev">Preview SPK</h2>
+    <p class="hint" id="prevHint">Cek datanya. Yang bertanda ✅ otomatis masuk dropdown Odoo.</p>
+    <div class="prev" id="prevBody"></div>
+    <div id="prevAksi">
+      <button class="cta" id="btnIsi">Isi ke Odoo</button>
+      <button class="cta alt" id="btnBatal">Batal</button>
+    </div>
+    <div class="out" id="isiOut" role="status"></div>
   </div>
 </section>
 
@@ -528,9 +539,29 @@ $('btnSpk').onclick=function(){var o=$('spkOut'),b=this,miss=[];
   var k={nik:v('kNik'),nama:v('kNama').toUpperCase(),tempat_lahir:v('kTmp'),tanggal_lahir:v('kTgl'),jenis_kelamin:v('kJk'),alamat:v('kAlamat').toUpperCase(),rt:v('kRt'),rw:v('kRw'),kelurahan:selTxt('kKel'),kecamatan:selTxt('kKec'),kota:v('kKota'),agama:v('kAgama'),pekerjaan:v('kKerja')};
   if(k.nik.length===16&&k.nama){Object.assign(k,{no_hp:hp,email:'',cara_bayar:bayar,model:unit.n,warna:'',leasing:leasing,tenor:v('sTenor'),dp:v('sDp'),sumber_dana:v('pDana'),penghasilan_juta:Number(v('pInc')),pengeluaran_juta:Number(v('pExp')),tujuan_beli:v('pTujuan'),pengambil_keputusan:v('pPutus'),status_pembeli:v('pStatus'),tipe_customer:v('pTipe'),hubungan_pemesan:v('pHub'),stnk_atas_nama_pembeli:stnk,catatan:'booking fee '+v('sBf')});L.push('KTP '+JSON.stringify(k))}
   else if(k.nik||k.nama){show(o,'Data KTP manual belum lengkap: NIK 16 digit dan nama wajib diisi, atau kosongkan keduanya.',1);return}
-  busy(b,true,'Mengirim...');
-  api('spk',{foto:foto,teks:L.join('\n')}).then(function(j){busy(b,false);if(j.error){show(o,j.message,1);return}show(o,j.message);
-    foto=null;$('sFoto').value='';$('sPrev').classList.remove('on')}).catch(function(e){busy(b,false);show(o,e.message,1)})};
+  busy(b,true,'Membaca KTP... (bisa 30-60 detik)');o.className='out';$('spkPrev').style.display='none';
+  api('spk',{foto:foto,teks:L.join('\n')}).then(function(j){busy(b,false);
+    if(j.error){show(o,j.message,1);return}
+    tampilPrev(j)}).catch(function(e){busy(b,false);show(o,e.message||'Koneksi gagal. Coba lagi.',1)})};
+function teksHtml(h){try{return new DOMParser().parseFromString('<div>'+String(h||'')+'</div>','text/html').body.textContent}catch(e){return String(h||'')}}
+var spkKode='';
+function tampilPrev(j){spkKode=j.valid?String(j.kode||''):'';
+  $('prevBody').textContent=teksHtml(j.preview);$('isiOut').className='out';
+  $('prevAksi').style.display=spkKode?'block':'none';
+  $('prevHint').textContent=spkKode?'Cek datanya. Yang bertanda \u2705 otomatis masuk dropdown Odoo.':'Data belum lengkap, lihat bagian Masalah. Perbaiki foto atau pilihan di atas, lalu baca ulang.';
+  $('spkPrev').style.display='block';$('spkPrev').scrollIntoView({behavior:'smooth',block:'start'})}
+function resetSpk(){foto=null;$('sFoto').value='';$('sPrev').classList.remove('on');
+  ['sCust','sModel','sLeasing','sTenor','sDp','sBf','pStatus','pDana','pInc','pExp','pTujuan','pPutus','kNik','kNama','kAlamat','kTgl'].forEach(function(id){$(id).value=''});
+  $('sUnit').disabled=true;opt($('sUnit'),[],'Pilih model dulu');$('hpBox').style.display='none'}
+function kirimIsi(aksi,btn){if(!spkKode)return;var o=$('isiOut');
+  $('btnIsi').disabled=true;$('btnBatal').disabled=true;busy(btn,true,aksi==='spk_ok'?'Mengisi ke Odoo... (bisa 1 menit)':'Membatalkan...');
+  api('spk_isi',{kode:spkKode,aksi:aksi}).then(function(j){busy(btn,false);$('btnIsi').disabled=false;$('btnBatal').disabled=false;
+    if(j.error){show(o,j.message,1);return}
+    show(o,teksHtml(j.text)||'Selesai.',j.ok===false);
+    if(j.ok!==false){spkKode='';$('prevAksi').style.display='none';if(aksi==='spk_ok')resetSpk()}
+  }).catch(function(e){busy(btn,false);$('btnIsi').disabled=false;$('btnBatal').disabled=false;show(o,e.message||'Koneksi gagal. Coba lagi.',1)})}
+$('btnIsi').onclick=function(){kirimIsi('spk_ok',this)};
+$('btnBatal').onclick=function(){kirimIsi('spk_no',this)};
 
 var rowN=0;
 function addRow(){rowN++;var d=document.createElement('div');d.className='idnrow';

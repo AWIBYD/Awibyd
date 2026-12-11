@@ -1,6 +1,6 @@
 // Service worker AWI Sales: simpan kerangka app supaya tetap terbuka saat sinyal hilang.
 // Data (API n8n) tidak pernah disimpan di cache.
-var V = 'awi-sales-v3';
+var V = 'awi-sales-v4';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
