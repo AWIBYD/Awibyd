@@ -305,6 +305,27 @@ function kartu(s, no, k) {
   return '<div class="rst">' + ck('s' + s[5], no + '[' + s[0] + '] ' + s[1], k) + '<p>' + esc(s[2]) + (s[7] ? '<br>' + esc(s[7]) : '') + '</p><div class="rbtn"><a class="rb a" target="_blank" rel="noopener" href="' + maps(s) + '">Maps</a>' + kontak(s[6]) + '</div>'
     + '<div class="rin">' + inp('n', 'Nama PIC', '') + inp('h', 'No WA PIC', 'inputmode="tel"') + inp('u', 'Jumlah unit', 'inputmode="numeric"') + inp('j', 'Jabatan PIC', '') + '</div></div>';
 }
+/* ---- Centang "dikunjungi" otomatis tersimpan ke database prospek (bukan antrean WA) ---- */
+function cariTempat(pid) { var L = semuaKolam().slice(); Object.keys(RUTE).forEach(function (h) { L = L.concat(RUTE[h].s, [RUTE[h].x]) }); return L.filter(function (s) { return s[5] === pid })[0] }
+function kirimKunjungan(body) {
+  return fetch('https://n8n.srv1955808.hstgr.cloud/webhook/awi-app-api2', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json() });
+}
+function simpanKunjungan(kartuEl) {
+  var cek = kartuEl.querySelector('[data-k^="s"]'); if (!cek) return;
+  var pid = cek.dataset.k.slice(1), s = cariTempat(pid); if (!s) return;
+  var isi = function (p) { var i = kartuEl.querySelector('[data-t="' + p + pid + '"]'); return i ? i.value.trim() : '' };
+  var st = kartuEl.querySelector('.rdb'); if (!st) { st = document.createElement('p'); st.className = 'rdb hint'; st.setAttribute('role', 'status'); kartuEl.appendChild(st) }
+  st.textContent = 'Menyimpan ke database…';
+  var token = null; try { token = localStorage.getItem('awi_t') } catch (e) {}
+  kirimKunjungan({ action: 'kunjungan', token: token, pid: pid, nama: s[1], jenis: s[0], alamat: s[2], dikunjungi: cek.checked, pic_nama: isi('n'), pic_wa: isi('h'), jabatan: isi('j'), unit: isi('u') })
+    .then(function (r) { if (r.error) throw new Error(r.message || 'gagal'); st.textContent = cek.checked ? 'Tersimpan di database ✓' : 'Tanda kunjungan dibatalkan' })
+    .catch(function () { st.textContent = 'Belum tersimpan di database. Cek internet, lalu centang ulang.' });
+}
+document.addEventListener('change', function (e) {
+  var el = e.target, kartuEl = el.closest && el.closest('.rst'); if (!kartuEl) return;
+  var cek = kartuEl.querySelector('[data-k^="s"]'); if (!cek) return;
+  if (el === cek || (el.dataset.t && cek.checked)) simpanKunjungan(kartuEl);
+});
 /* Perusahaan yang sudah membalas WA B2B: diambil langsung dari server, tidak disimpan di halaman */
 function muatBalas() {
   var el = sec.querySelector('#rBalas'); if (!el) return;
