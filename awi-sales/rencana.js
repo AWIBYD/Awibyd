@@ -172,10 +172,12 @@ function tglHari(h) { var n = wita(), w = n.getUTCDay(); return new Date(n.getTi
 function hariIni() { return wita().getUTCDay() || 1 }
 function get(k) { try { return JSON.parse(localStorage.getItem(k)) || {} } catch (e) { return {} } }
 function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} }
-function maps(s) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s[1] + ' ' + s[2] + ' Makassar') + '&query_place_id=' + s[5] }
+/* alamat Maros/Gowa jangan ditambahi "Makassar" */
+function kota(a, p) { return /Maros|Gowa/.test(a) ? '' : p + 'Makassar' }
+function maps(s) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s[1] + ' ' + s[2] + kota(s[2], ' ')) + '&query_place_id=' + s[5] }
 function rute(list) {
   var last = list[list.length - 1], via = list.slice(0, -1);
-  var nm = function (s) { return (s[1] + ', ' + s[2] + ', Makassar').replace(/\|/g, ' ') };
+  var nm = function (s) { return (s[1] + ', ' + s[2] + kota(s[2], ', ')).replace(/\|/g, ' ') };
   return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(nm(last)) + '&destination_place_id=' + last[5]
     + (via.length ? '&waypoints=' + encodeURIComponent(via.map(nm).join('|')) + '&waypoint_place_ids=' + encodeURIComponent(via.map(function (s) { return s[5] }).join('|')) : '');
 }
@@ -191,7 +193,7 @@ var bar = document.createElement('button'); bar.className = 'rbar'; dash.insertB
 var pilih = hariIni();
 
 /* ---- Perintah manual: ketik jenis target, langsung jadi 6 tujuan berdekatan ---- */
-var AREA = [['Tamalanrea - BTP', -5.136, 119.500], ['Daya - KIMA', -5.108, 119.505], ['Panakkukang', -5.154, 119.443], ['Rappocini - Hertasning', -5.170, 119.445], ['Pusat kota', -5.140, 119.412]];
+var AREA = [['Tamalanrea - BTP', -5.136, 119.500], ['Daya - KIMA', -5.108, 119.505], ['Panakkukang', -5.154, 119.443], ['Rappocini - Hertasning', -5.170, 119.445], ['Pusat kota', -5.140, 119.412], ['Tallo - Bontoala - Wajo', -5.122, 119.418], ['Tamalate - Tanjung Bunga', -5.170, 119.403], ['Manggala - Antang', -5.163, 119.478], ['Maros - Mandai (bandara)', -5.055, 119.550], ['Maros kota', -5.012, 119.573], ['Gowa - Sungguminasa', -5.206, 119.450], ['Gowa - Pattallassang', -5.215, 119.525]];
 var ALIAS = { klinik: 'Klinik', dokter: 'Klinik', medis: 'Klinik', sekolah: 'Sekolah', yayasan: 'Sekolah', kontraktor: 'Kontraktor', konstruksi: 'Kontraktor', koperasi: 'Koperasi', ksp: 'Koperasi', travel: 'Travel', umroh: 'Travel', umrah: 'Travel', tour: 'Travel', notaris: 'Notaris', ppat: 'Notaris', pengacara: 'Pengacara', advokat: 'Pengacara', logistik: 'Logistik', ekspedisi: 'Logistik', cargo: 'Logistik', kargo: 'Logistik', rental: 'Rental', 'rental mobil': 'Rental', hotel: 'Hotel', bank: 'Bank', instansi: 'Instansi', dinas: 'Instansi', kantor: 'Instansi', pt: 'PT', cv: 'CV', 'rumah sakit': 'RS', rs: 'RS', gigi: 'Dokter Gigi', skincare: 'Kecantikan', 'klinik kecantikan': 'Kecantikan', kecantikan: 'Kecantikan', 'dokter hewan': 'Dokter Hewan', petshop: 'Dokter Hewan', 'pet shop': 'Dokter Hewan', perumahan: 'Developer', properti: 'Developer', bangunan: 'Toko Bangunan', emas: 'Toko Emas', perhiasan: 'Toko Emas', restaurant: 'Restoran', resto: 'Restoran', 'rumah makan': 'Restoran', 'event organizer': 'Wedding', eo: 'Wedding', wo: 'Wedding', barbershop: 'Salon', fitness: 'Gym', security: 'Outsourcing', 'cleaning service': 'Outsourcing', software: 'IT', akuntan: 'Konsultan', pajak: 'Konsultan', multifinance: 'Leasing', universitas: 'Kampus', kuliah: 'Kampus', pesantren: 'Yayasan', gudang: 'Pabrik', industri: 'Pabrik', apotik: 'Apotek', campur: 'Campuran', semua: 'Campuran', acak: 'Campuran' };
 function semuaKolam() { var out = [], ada = {}; GRUP.forEach(function (g) { g[1].forEach(function (c) { kolam(c).forEach(function (s) { if (!ada[s[5]]) { ada[s[5]] = 1; out.push(s) } }) }) }); return out }
 /* 6 jenis berbeda yang paling dekat dengan area */
@@ -256,7 +258,7 @@ function tampilCari() {
       + '<section class="block">' + L.map(function (s, i) { return kartu(s, (i + 1) + '. ', k) }).join('') + '<button type="button" class="cta alt" id="cLead">Pindahkan PIC ke Input Lead</button><div class="out" id="cOut" role="status"></div></section>'
       + '<section class="block"><div class="block-h"><h2>Skrip di tempat</h2></div>' + L.map(function (x) { return SKRIP[x[0]] ? x[0] : SKRIP_PAKAI[x[0]] || 'Usaha' }).filter(function (c, i, a) { return a.indexOf(c) === i }).map(function (c) { return skripBlok(label(c), SKRIP[c]) }).join('') + '</section>';
   } else {
-    var cariMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cari.q + ' dekat ' + area[0].replace(' - ', ' ') + ' Makassar');
+    var cariMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cari.q + ' dekat ' + area[0].replace(' - ', ' ') + (/Maros|Gowa/.test(area[0]) ? '' : ' Makassar'));
     isi = '<div class="card"><h2>"' + esc(cari.q) + '" belum ada di daftar</h2><p class="hint">Rute 6 titik otomatis tersedia untuk jenis di "Semua jenis target". Untuk yang ini, cari dulu di Maps.</p><a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + cariMaps + '">Cari di Google Maps</a></div>';
   }
   secC.innerHTML = kotakCari() + isi;
