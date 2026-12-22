@@ -106,7 +106,7 @@ function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e
 function maps(s) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s[1] + ' ' + s[2] + ' Makassar') + '&query_place_id=' + s[5] }
 function rute(list) {
   var last = list[list.length - 1], via = list.slice(0, -1);
-  var nm = function (s) { return s[3] + ',' + s[4] };
+  var nm = function (s) { return (s[1] + ', ' + s[2] + ', Makassar').replace(/\|/g, ' ') };
   return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(nm(last)) + '&destination_place_id=' + last[5]
     + (via.length ? '&waypoints=' + encodeURIComponent(via.map(nm).join('|')) + '&waypoint_place_ids=' + encodeURIComponent(via.map(function (s) { return s[5] }).join('|')) : '');
 }
