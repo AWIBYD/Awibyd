@@ -90,6 +90,26 @@ var SKRIP = {
   ['A - Antar jemput', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk antar jemput jamaah atau tamu di dalam kota, mau coba M6? Saya hitungkan biaya per harinya.'],
   ['B - Citra', 'Pagi Pak/Bu, saya AWI (BYD). Kalau mau layanan jemput VIP, Denza D9 bisa dicoba dulu. Kapan waktunya longgar?'],
   ['C - Unit', 'Pagi Pak/Bu, saya AWI dari BYD. Saat ini pakai berapa unit, dan ada yang mau diganti tahun depan? Saya siapkan penawarannya.']],
+ Usaha: [
+  ['A - Antar barang', 'Pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Untuk belanja stok atau antar pesanan, sehari mobilnya jalan berapa km? Saya hitungkan biayanya kalau pakai listrik.'],
+  ['B - Untuk pemilik', 'Pagi, saya AWI (BYD). Boleh ketemu pemiliknya? Saya mau tawarkan test drive 15 menit di depan sini, waktunya Bapak/Ibu yang pilih.'],
+  ['C - Cicilan', 'Pagi Pak/Bu, saya AWI dari BYD. Kalau mau tambah kendaraan usaha tanpa ganggu modal, saya buatkan simulasi cicilannya. Boleh minta WA?']],
+ Profesional: [
+  ['A - Mobil harian', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk mobil harian ke kantor atau temui klien, sudah pernah coba mobil listrik? Saya bisa bawa unitnya ke sini.'],
+  ['B - Hitungan', 'Pagi, saya AWI (BYD). Boleh tahu jarak harian Bapak/Ibu? Saya buatkan pembanding BBM vs listrik satu lembar.'],
+  ['C - Singkat', 'Pagi Pak/Bu, saya AWI dari BYD, tidak lama. Kapan jam longgar untuk test drive 15 menit?']],
+ Keuangan: [
+  ['A - Operasional', 'Pagi Pak/Bu, saya AWI dari BYD. Kendaraan operasional kantor diputuskan di sini atau di pusat? Boleh saya titip penawaran ke PIC-nya?'],
+  ['B - Kerja sama', 'Pagi, saya AWI (BYD). Ada peluang kerja sama pembiayaan mobil listrik untuk nasabah? Boleh dikenalkan ke bagian marketing?'],
+  ['C - Karyawan', 'Pagi Pak/Bu, saya AWI dari BYD. Boleh kami buat sesi test drive untuk karyawan setelah jam layanan?']],
+ Developer: [
+  ['A - Bundling', 'Pagi Pak/Bu, saya AWI dari BYD. Mau pajang satu unit listrik di marketing gallery saat akhir pekan? Pengunjung bisa test drive, Bapak/Ibu dapat daya tarik tambahan.'],
+  ['B - Operasional', 'Pagi, saya AWI (BYD). Untuk mobil antar calon pembeli keliling kawasan, boleh saya hitungkan biayanya pakai listrik?'],
+  ['C - Direksi', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk kendaraan direksi, mau coba SUV atau Denza D9? Saya bawa ke kantor.']],
+ Vendor: [
+  ['A - Armada tim', 'Pagi Pak/Bu, saya AWI dari BYD. Tim lapangan pakai berapa unit mobil? Saya hitungkan BBM vs listrik untuk rute hariannya.'],
+  ['B - Coba 1 unit', 'Pagi, saya AWI (BYD). Bagaimana kalau dicoba 1 unit dulu di rute rutin, lalu dinilai biayanya?'],
+  ['C - Sewa/beli', 'Pagi Pak/Bu, saya AWI dari BYD. Kendaraan operasionalnya sewa atau beli? Saya siapkan penawaran yang bisa dibandingkan.']],
  Instansi: [
   ['A - Bagian umum', 'Selamat pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Untuk penawaran kendaraan listrik dinas, surat ditujukan ke siapa? Sekalian boleh saya minta WA bagian umum atau pengadaan?'],
   ['B - Test drive', 'Pagi Pak/Bu, saya AWI (BYD). Kami bisa bawa unit ke halaman kantor saat jam istirahat supaya pimpinan dan pegawai coba langsung. Izinnya lewat bagian mana?'],
@@ -141,7 +161,7 @@ var css = '.rbar{display:flex;justify-content:space-between;align-items:center;g
 + '.rdays{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px}.rdays button{min-height:48px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:var(--r-s);font:700 12px "Plus Jakarta Sans",sans-serif}.rdays button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}'
 + '.rck{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 14px;border-top:1px solid var(--line);font-weight:600;font-size:14px;color:var(--ink)}.rck:first-child{border-top:0}.rck input{width:22px;height:22px;min-height:22px;flex:none;margin:0;accent-color:var(--acc)}'
 + '.rst{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:8px}.rst .rck{padding:0;border:0}.rst p{margin:4px 0 0 32px;color:var(--mut);font-size:13px}.rbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rb{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--card);color:var(--ink);font:700 13px "Plus Jakarta Sans",sans-serif;text-decoration:none}.rb.a{background:var(--acc-soft);color:var(--acc);border-color:transparent}'
-+ '.rin{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rin input{min-height:44px;font-size:14px;padding:10px}.rsk{padding:10px 14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}.rsk b{display:block;margin-bottom:4px}.rsk .rb{margin-top:8px}.rjd{display:flex;gap:12px;padding:9px 14px;border-top:1px solid var(--line);font-size:13.5px}.rjd:first-child{border-top:0}.rjd b{flex:none;width:44px}.rcari{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}.rcari b{display:block;margin-bottom:8px;font-size:14px}.rcari .rrow{display:flex;gap:8px}.rcari input{flex:1;min-width:0;min-height:44px;font-size:15px;padding:10px}.rcari select{width:100%;min-height:44px;margin-top:8px}.rcari .cta{width:auto;flex:none;margin:0;min-height:44px;padding:0 14px}.rchip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rlib{background:var(--danger-bg);color:var(--hot);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-weight:700;font-size:14px}';
++ '.rin{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rin input{min-height:44px;font-size:14px;padding:10px}.rsk{padding:10px 14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}.rsk b{display:block;margin-bottom:4px}.rsk .rb{margin-top:8px}.rjd{display:flex;gap:12px;padding:9px 14px;border-top:1px solid var(--line);font-size:13.5px}.rjd:first-child{border-top:0}.rjd b{flex:none;width:44px}.rcari{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}.rcari b{display:block;margin-bottom:8px;font-size:14px}.rcari .rrow{display:flex;gap:8px}.rcari input{flex:1;min-width:0;min-height:44px;font-size:15px;padding:10px}.rcari select{width:100%;min-height:44px;margin-top:8px}.rcari .cta{width:auto;flex:none;margin:0;min-height:44px;padding:0 14px}.rcari details{margin-top:8px;border:0}.rcari summary{cursor:pointer;font-weight:700;font-size:13px;padding:8px 0}.rchip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rlib{background:var(--danger-bg);color:var(--hot);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-weight:700;font-size:14px}';
 var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
@@ -172,7 +192,22 @@ var pilih = hariIni();
 
 /* ---- Perintah manual: ketik jenis target, langsung jadi 6 tujuan berdekatan ---- */
 var AREA = [['Tamalanrea - BTP', -5.136, 119.500], ['Daya - KIMA', -5.108, 119.505], ['Panakkukang', -5.154, 119.443], ['Rappocini - Hertasning', -5.170, 119.445], ['Pusat kota', -5.140, 119.412]];
-var ALIAS = { klinik: 'Klinik', dokter: 'Klinik', medis: 'Klinik', sekolah: 'Sekolah', yayasan: 'Sekolah', kontraktor: 'Kontraktor', konstruksi: 'Kontraktor', koperasi: 'Koperasi', ksp: 'Koperasi', travel: 'Travel', umroh: 'Travel', umrah: 'Travel', tour: 'Travel', notaris: 'Notaris', ppat: 'Notaris', pengacara: 'Pengacara', advokat: 'Pengacara', logistik: 'Logistik', ekspedisi: 'Logistik', cargo: 'Logistik', kargo: 'Logistik', rental: 'Rental', 'rental mobil': 'Rental', hotel: 'Hotel', bank: 'Bank', instansi: 'Instansi', dinas: 'Instansi', kantor: 'Instansi', pt: 'PT', cv: 'CV', 'rumah sakit': 'RS', rs: 'RS' };
+var ALIAS = { klinik: 'Klinik', dokter: 'Klinik', medis: 'Klinik', sekolah: 'Sekolah', yayasan: 'Sekolah', kontraktor: 'Kontraktor', konstruksi: 'Kontraktor', koperasi: 'Koperasi', ksp: 'Koperasi', travel: 'Travel', umroh: 'Travel', umrah: 'Travel', tour: 'Travel', notaris: 'Notaris', ppat: 'Notaris', pengacara: 'Pengacara', advokat: 'Pengacara', logistik: 'Logistik', ekspedisi: 'Logistik', cargo: 'Logistik', kargo: 'Logistik', rental: 'Rental', 'rental mobil': 'Rental', hotel: 'Hotel', bank: 'Bank', instansi: 'Instansi', dinas: 'Instansi', kantor: 'Instansi', pt: 'PT', cv: 'CV', 'rumah sakit': 'RS', rs: 'RS', gigi: 'Dokter Gigi', skincare: 'Kecantikan', 'klinik kecantikan': 'Kecantikan', kecantikan: 'Kecantikan', 'dokter hewan': 'Dokter Hewan', petshop: 'Dokter Hewan', 'pet shop': 'Dokter Hewan', perumahan: 'Developer', properti: 'Developer', bangunan: 'Toko Bangunan', emas: 'Toko Emas', perhiasan: 'Toko Emas', restaurant: 'Restoran', resto: 'Restoran', 'rumah makan': 'Restoran', 'event organizer': 'Wedding', eo: 'Wedding', wo: 'Wedding', barbershop: 'Salon', fitness: 'Gym', security: 'Outsourcing', 'cleaning service': 'Outsourcing', software: 'IT', akuntan: 'Konsultan', pajak: 'Konsultan', multifinance: 'Leasing', universitas: 'Kampus', kuliah: 'Kampus', pesantren: 'Yayasan', gudang: 'Pabrik', industri: 'Pabrik', apotik: 'Apotek', campur: 'Campuran', semua: 'Campuran', acak: 'Campuran' };
+function semuaKolam() { var out = [], ada = {}; GRUP.forEach(function (g) { g[1].forEach(function (c) { kolam(c).forEach(function (s) { if (!ada[s[5]]) { ada[s[5]] = 1; out.push(s) } }) }) }); return out }
+/* 6 jenis berbeda yang paling dekat dengan area */
+function campuran(pool, area) {
+  var pusat = [0, 0, 0, area[1], area[2]], pakai = {}, pilihan = [];
+  pool.slice().sort(function (a, b) { return km(a, pusat) - km(b, pusat) }).forEach(function (s) { if (pilihan.length < 6 && !pakai[s[0]]) { pakai[s[0]] = 1; pilihan.push(s) } });
+  return enamTujuan(pilihan, area);
+}
+var SKRIP_PAKAI = { Apotek: 'Usaha', 'Dokter Gigi': 'Profesional', Kecantikan: 'Usaha', 'Dokter Hewan': 'Profesional', Distributor: 'Logistik', Pabrik: 'Logistik', 'Toko Bangunan': 'Usaha', 'Toko Emas': 'Usaha', Catering: 'Usaha', Restoran: 'Usaha', Bengkel: 'Usaha', Percetakan: 'Usaha', Wedding: 'Usaha', Salon: 'Usaha', Gym: 'Usaha', IT: 'Vendor', Outsourcing: 'Vendor', Konsultan: 'Profesional', Leasing: 'Keuangan', Asuransi: 'Keuangan', BUMN: 'Instansi', Kampus: 'Sekolah', Yayasan: 'Sekolah' };
+var GRUP = [['Korporat', ['PT', 'CV', 'Pabrik', 'Distributor', 'Logistik', 'Kontraktor', 'Developer', 'IT', 'Outsourcing', 'Konsultan', 'Rental', 'Travel', 'Hotel']],
+  ['Instansi & pendidikan', ['Instansi', 'BUMN', 'Sekolah', 'Kampus', 'Yayasan']],
+  ['Keuangan & legal', ['Bank', 'Leasing', 'Asuransi', 'Koperasi', 'Notaris', 'Pengacara']],
+  ['Kesehatan', ['Klinik', 'RS', 'Apotek', 'Dokter Gigi', 'Kecantikan', 'Dokter Hewan']],
+  ['Pemilik usaha', ['Toko Bangunan', 'Toko Emas', 'Restoran', 'Catering', 'Bengkel', 'Percetakan', 'Wedding', 'Salon', 'Gym']]];
+function label(k) { return k === 'RS' ? 'Rumah Sakit' : k }
+GRUP.forEach(function (g) { g[1].forEach(function (c) { ALIAS[c.toLowerCase()] = c }) });
 var cari = { q: '', area: 0, lewati: [] };
 var secC = document.createElement('section'); secC.className = 'view'; secC.id = 'v-cari'; app.appendChild(secC);
 function km(a, b) { var x = (a[3] - b[3]) * 111, y = (a[4] - b[4]) * 110.6; return Math.sqrt(x * x + y * y) }
@@ -193,10 +228,12 @@ function enamTujuan(pool, area) {
   return hasil;
 }
 function kotakCari() {
-  return '<div class="rcari"><form><b>Buat 6 rute otomatis</b><div class="rrow"><input type="search" enterkeyhint="go" placeholder="Ketik: klinik, hotel, travel…" aria-label="Jenis target" value="' + esc(cari.q) + '"><button type="submit" class="cta">Buat rute</button></div>'
+  return '<div class="rcari"><form><b>Buat 6 rute otomatis</b><div class="rrow"><input type="search" enterkeyhint="go" placeholder="Ketik: klinik, emas, semua…" aria-label="Jenis target" value="' + esc(cari.q) + '"><button type="submit" class="cta">Buat rute</button></div>'
     + '<select aria-label="Area mulai">' + AREA.map(function (a, i) { return '<option value="' + i + '"' + (i === cari.area ? ' selected' : '') + '>Area: ' + esc(a[0]) + '</option>' }).join('') + '</select>'
-    + '<div class="rchip">' + ['Klinik', 'Sekolah', 'Kontraktor', 'Koperasi', 'Travel', 'Hotel', 'Logistik', 'Rental', 'Notaris', 'Pengacara'].map(function (c) { return '<button type="button" class="rb" data-q="' + c.toLowerCase() + '">' + c + '</button>' }).join('') + '</div></form></div>';
+    + '<div class="rchip">' + chips(['Campuran', 'Klinik', 'Hotel', 'Developer', 'Distributor']) + '</div>'
+    + '<details><summary>Semua jenis target</summary>' + GRUP.map(function (g) { return '<p class="hint">' + esc(g[0]) + '</p><div class="rchip">' + chips(g[1]) + '</div>' }).join('') + '</details></form></div>';
 }
+function chips(list) { return list.map(function (c) { return '<button type="button" class="rb" data-q="' + esc(label(c).toLowerCase()) + '">' + esc(label(c)) + '</button>' }).join('') }
 function pasangCari(el) {
   var f = el.querySelector('.rcari form'), i = f.querySelector('input'), a = f.querySelector('select');
   var jalan = function (q) { q = String(q).trim(); if (!q) { i.focus(); return } cari = { q: q, area: +a.value, lewati: [] }; i.blur(); tampilCari() };
@@ -205,20 +242,22 @@ function pasangCari(el) {
   f.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { jalan(b.dataset.q) } });
 }
 function tampilCari() {
-  var q = cari.q.toLowerCase().replace(/\s+/g, ' '), kat = ALIAS[q], area = AREA[cari.area], pool = kat ? kolam(kat) : [];
+  var q = cari.q.toLowerCase().replace(/\s+/g, ' '), kat = ALIAS[q], area = AREA[cari.area], campur = kat === 'Campuran', pool = campur ? semuaKolam() : kat ? kolam(kat) : [];
+  /* kata bebas: cocokkan dengan nama tempat di daftar */
+  if (!kat && q.length > 2) { pool = semuaKolam().filter(function (s) { return s[1].toLowerCase().indexOf(q) >= 0 }); if (pool.length) kat = cari.q }
   var key = 'awi_r_' + iso(wita()), k = get(key);
   var sisa = pool.filter(function (s) { return cari.lewati.indexOf(s[5]) < 0 });
   if (sisa.length < Math.min(6, pool.length)) { cari.lewati = []; sisa = pool }
-  var L = enamTujuan(sisa, area), isi;
+  var L = campur ? campuran(sisa, area) : enamTujuan(sisa, area), isi;
   if (L.length) {
     var total = 0; L.forEach(function (s, i) { if (i) total += km(L[i - 1], s) });
-    isi = '<div class="card"><h2>' + L.length + ' tujuan ' + esc(kat) + '</h2><p class="hint">Mulai area ' + esc(area[0]) + ' · jarak antar titik sekitar ' + total.toFixed(1).replace('.', ',') + ' km (garis lurus)' + (km([0, 0, 0, area[1], area[2]], L[0]) > 2.5 ? '<br>Belum banyak data di area ini, diambil yang terdekat.' : '') + (L.length < 6 ? '<br>Datanya baru ' + L.length + ' tempat.' : '') + '</p><a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + rute(L) + '">Buka rute di Google Maps</a>'
+    isi = '<div class="card"><h2>' + L.length + ' tujuan ' + esc(label(kat)) + '</h2><p class="hint">Mulai area ' + esc(area[0]) + ' · jarak antar titik sekitar ' + total.toFixed(1).replace('.', ',') + ' km (garis lurus)' + (km([0, 0, 0, area[1], area[2]], L[0]) > 2.5 ? '<br>Belum banyak data di area ini, diambil yang terdekat.' : '') + (L.length < 6 ? '<br>Datanya baru ' + L.length + ' tempat.' : '') + '</p><a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + rute(L) + '">Buka rute di Google Maps</a>'
       + (pool.length > 6 ? '<button type="button" class="cta alt" id="cLain">Ganti 6 tujuan lain</button>' : '') + '</div>'
       + '<section class="block">' + L.map(function (s, i) { return kartu(s, (i + 1) + '. ', k) }).join('') + '<button type="button" class="cta alt" id="cLead">Pindahkan PIC ke Input Lead</button><div class="out" id="cOut" role="status"></div></section>'
-      + (SKRIP[kat] ? '<section class="block"><div class="block-h"><h2>Skrip di tempat</h2></div>' + skripBlok(kat, SKRIP[kat]) + '</section>' : '');
+      + '<section class="block"><div class="block-h"><h2>Skrip di tempat</h2></div>' + L.map(function (x) { return SKRIP[x[0]] ? x[0] : SKRIP_PAKAI[x[0]] || 'Usaha' }).filter(function (c, i, a) { return a.indexOf(c) === i }).map(function (c) { return skripBlok(label(c), SKRIP[c]) }).join('') + '</section>';
   } else {
     var cariMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cari.q + ' dekat ' + area[0].replace(' - ', ' ') + ' Makassar');
-    isi = '<div class="card"><h2>"' + esc(cari.q) + '" belum ada di daftar</h2><p class="hint">Rute 6 titik otomatis baru tersedia untuk jenis di tombol atas. Untuk yang ini, cari dulu di Maps.</p><a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + cariMaps + '">Cari di Google Maps</a></div>';
+    isi = '<div class="card"><h2>"' + esc(cari.q) + '" belum ada di daftar</h2><p class="hint">Rute 6 titik otomatis tersedia untuk jenis di "Semua jenis target". Untuk yang ini, cari dulu di Maps.</p><a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + cariMaps + '">Cari di Google Maps</a></div>';
   }
   secC.innerHTML = kotakCari() + isi;
   pasangCari(secC);

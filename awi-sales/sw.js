@@ -1,10 +1,10 @@
 // Service worker AWI Sales: simpan kerangka app supaya tetap terbuka saat sinyal hilang.
 // Data (API n8n) tidak pernah disimpan di cache.
-var V = 'awi-sales-v10';
+var V = 'awi-sales-v11';
 // Cache 'awi-push' menyimpan token sesi (ditulis app) dan id notifikasi terakhir; jangan ikut dihapus.
 var P = 'awi-push';
 var API2 = 'https://n8n.srv1955808.hstgr.cloud/webhook/awi-app-api2';
-var SHELL = ['./', 'index.html', 'target.js?v=10', 'rencana.js?v=10', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+var SHELL = ['./', 'index.html', 'target.js?v=11', 'rencana.js?v=11', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).catch(function () {}));
