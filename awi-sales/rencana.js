@@ -318,7 +318,7 @@ function simpanKunjungan(kartuEl) {
   st.textContent = 'Menyimpan ke database…';
   var token = null; try { token = localStorage.getItem('awi_t') } catch (e) {}
   kirimKunjungan({ action: 'kunjungan', token: token, pid: pid, nama: s[1], jenis: s[0], alamat: s[2], dikunjungi: cek.checked, pic_nama: isi('n'), pic_wa: isi('h'), jabatan: isi('j'), unit: isi('u') })
-    .then(function (r) { if (r.error) throw new Error(r.message || 'gagal'); st.textContent = cek.checked ? 'Tersimpan di database ✓' : 'Tanda kunjungan dibatalkan' })
+    .then(function (r) { if (r.error) throw new Error(r.message || 'gagal'); st.textContent = !cek.checked ? 'Tanda kunjungan dibatalkan, WA yang belum terkirim ikut batal' : /^(\+?62|0)?8[1-9]\d{6,10}$/.test(isi('h').replace(/[\s.-]/g, '')) ? 'Tersimpan ✓ WA terima kasih dan follow-up dijadwalkan otomatis' : 'Tersimpan ✓ Isi nomor WA PIC supaya ucapan terima kasih terkirim otomatis' })
     .catch(function () { st.textContent = 'Belum tersimpan di database. Cek internet, lalu centang ulang.' });
 }
 document.addEventListener('change', function (e) {
