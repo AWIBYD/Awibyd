@@ -6,86 +6,115 @@ if (!app || !dash) return;
 
 /* [kategori, nama, alamat, lat, lng, placeId, telepon, catatan] */
 var RUTE = {
-1: { area: 'Tamalanrea (Unhas - BTP)', s: [
- ['CV','CV Global Tech Indonesia','Tamalanrea Indah',-5.1383,119.4840,'ChIJKWcQx8v8vi0RPqAkWXPOkKY','085333316660'],
+1: { area: 'Tamalanrea - BTP', s: [
+ ['RS','Cahaya Medika Hospital','Jl. Perintis Kemerdekaan No.217',-5.142,119.4776,'ChIJ6e_RYTLjvi0RtE2rDPEvwiI','085100909800'],
+ ['Logistik','Bijanta Logistik Indonesia','Jl. Middle Ring Road, Tamalanrea Jaya',-5.1442,119.4817,'ChIJx5_kZ3Tjvi0RCzttRs3bjZE','08114623333'],
+ ['RS','RS Unhas','Jl. Perintis Kemerdekaan Km.10',-5.1333,119.4944,'ChIJv-ONxd7jvi0RIr2HsVQ75i0','0411591331'],
  ['Instansi','Perwakilan BPKP Prov. Sulsel','Jl. Bumi Tamalanrea Permai No.3',-5.1316,119.4996,'ChIJ4SQ8Mq78vi0Rxa2plxHCZp4','0411590591'],
- ['Notaris','Notaris Dr. Mustahar, S.H., M.Kn','BTP, Ruko Blok M/1',-5.1316,119.5007,'ChIJT1vT4acCvy0RBGE4-RZ_5tE','085398325707'],
- ['Pengacara','Ade Darmawan Basri & Partners','Jl. Perintis Kemerdekaan Km.11 No.79 E',-5.1292,119.4989,'ChIJ_xSatxr9vi0RxjiZb3Xvbjo','082245412128'],
- ['PT','Sakti Mandiri Group','Jl. Perintis Kemerdekaan No.20, Kapasa',-5.1267,119.5017,'ChIJwTun80v9vi0RG7hUHuuZV5Q','082119103860'] ] },
-2: { area: 'Daya - Biringkanaya', s: [
- ['Pengacara','Veritas Law Firm Indonesia','Ruko Pasar Grosir Daya, Jl. Kapasa Raya',-5.1148,119.5052,'ChIJ7YN8dgD9vi0RRpoxK07ekHo',''],
- ['CV','CV Mega Rezeki','Ruko Pagodam, Jl. Kapasa Raya Blk E2',-5.1138,119.5055,'ChIJVb7NBQD9vi0R7ZUL9IPeZX0','081241888705'],
- ['Notaris','Muh. Asyurah, S.H., M.Kn','Jl. Perintis Kemerdekaan No.81, Daya',-5.1073,119.5108,'ChIJE8aV8n37vi0RE5kxWzrK5Vk','0411587651'],
+ ['Logistik','PT Riona Cargo','BTP Grand Central Blok M2',-5.1316,119.5007,'ChIJn3dnSq78vi0RGXlyRXOPNPM','0811411759'],
+ ['PT','Sakti Mandiri Group','Jl. Perintis Kemerdekaan No.20, Kapasa',-5.1267,119.5017,'ChIJwTun80v9vi0RG7hUHuuZV5Q','082119103860'] ], x:
+ ['Notaris','Notaris Dr. Mustahar, S.H., M.Kn','BTP, Ruko Blok M/1',-5.1316,119.5007,'ChIJT1vT4acCvy0RBGE4-RZ_5tE','085398325707'] },
+2: { area: 'Daya - KIMA', s: [
+ ['Logistik','PT Topan Logistik Internasional','Ruko Akasia Business Loft No.11, Tallasa City',-5.0985,119.4893,'ChIJn7Bq6sv9vi0RlYLaMESZka4','085257237067'],
+ ['Logistik','PT Syafiqa Cargo & Logistik','Pasar Grosir Daya Blk E3 No.05',-5.098,119.4887,'ChIJez-nsx79vi0RxytcAILKaWg','085345406699'],
  ['PT','PT KIMA','Jl. Perintis Kemerdekaan KM.15',-5.1046,119.4979,'ChIJB2m1k4j8vi0RHYWNEuAUJUY','0411510158'],
- ['PT','PT Wira Kusuma','Jl. Perintis Kemerdekaan KM.16',-5.0947,119.5100,'ChIJtdM-ioL8vi0RoZBH8obCqhY','0411512475'],
- ['Instansi','BRMP Sulawesi Selatan','Jl. Perintis Kemerdekaan KM.17,5',-5.0843,119.5208,'ChIJP4PiPLD8vi0RTtG3XacqrOY','0411556449'] ] },
-3: { area: 'Panakkukang (Urip Sumoharjo)', s: [
+ ['PT','PT Inbisco Niagatama Semesta (Mayora)','Jl. Kima Raya I Blk D1',-5.109,119.5014,'ChIJO6WpyoT8vi0RlBm2wsH7954','088905600013'],
+ ['Logistik','SNG Cargo Makassar','Kima Square Blok E No.15',-5.1016,119.5101,'ChIJV05ctgD7vi0RXEpb3XtF93I','081296098056'],
+ ['PT','PT Wira Kusuma','Jl. Perintis Kemerdekaan KM.16',-5.0947,119.5100,'ChIJtdM-ioL8vi0RoZBH8obCqhY','0411512475'] ], x:
+ ['Notaris','Muh. Asyurah, S.H., M.Kn','Jl. Perintis Kemerdekaan No.81, Daya',-5.1073,119.5108,'ChIJE8aV8n37vi0RE5kxWzrK5Vk','0411587651'] },
+3: { area: 'Panakkukang - Urip Sumoharjo', s: [
+ ['Logistik','Rama Logistik Nusantara','Jl. Dirgantara 9, Paropo',-5.1468,119.4562,'ChIJ4YtZgrfjvi0RD_YMpq8K_D4','04114661109'],
  ['Instansi','Kantor Gubernur Sulsel','Jl. Urip Sumoharjo No.269',-5.1391,119.4524,'ChIJQ3Br6TL9vi0Rj9AFgCn4O7M',''],
- ['Pengacara','Putra Sinaga & Partners (Graha Pena Lt.5)','Gedung Graha Pena, Pampang',-5.1369,119.4417,'ChIJd-nj9Qnlvi0RlxYN1lfSnAs','081354817469','Satu gedung: Yusuf Laoh & Partners, plus kantor-kantor PT. Tanya resepsionis.'],
- ['CV','CV Dwi Prima Karya','Jl. Sukamulia No.23, Tamamaung',-5.1426,119.4408,'ChIJIRGh-evjvi0RhuPjMYu9Z80','081148002400'],
- ['CV','CV Ladang Intan','Jl. Sukaria Raya No.58',-5.1446,119.4448,'ChIJL5nhkfjjvi0Ra1t1n6bqm_M','081340067626'],
- ['Notaris','Andi Sry Jumaini, S.H.','Jl. Abdullah Daeng Sirua No.444',-5.1489,119.4394,'ChIJ1SEsr9Divi0ROEPMfLhF87I','0411420606'] ] },
-4: { area: 'Rappocini (Pettarani - Hertasning)', s: [
- ['PT','PT Penerbit Erlangga','Jl. Letjen Hertasning No.50',-5.1627,119.4422,'ChIJQ7tiPOvivi0RI3UBE8Y_nKE','0411883948'],
+ ['Rental','ARR Trans Rent Car','Jl. Pa’batangan No.81B, Pampang',-5.1339,119.4507,'ChIJ1Ug5XgD9vi0R0St8GMtwkXs','085255310323'],
+ ['PT','Kantor-kantor PT di Graha Pena','Jl. Urip Sumoharjo No.20',-5.1369,119.4417,'ChIJd-nj9Qnlvi0RlxYN1lfSnAs','','Tanya resepsionis daftar tenant per lantai.'],
+ ['RS','Primaya Hospital Makassar','Jl. Urip Sumoharjo No.43',-5.1351,119.4353,'ChIJY5OA1E79vi0RO-IYk-FjlhY','1500007'],
+ ['CV','CV Dwi Prima Karya','Jl. Sukamulia No.23, Tamamaung',-5.1426,119.4408,'ChIJIRGh-evjvi0RhuPjMYu9Z80','081148002400'] ], x:
+ ['Pengacara','Yusuf Laoh & Partners (Graha Pena)','Jl. Urip Sumoharjo No.20',-5.137,119.4417,'ChIJQfVYQ1D9vi0Rgjx-rgiOfvc',''] },
+4: { area: 'Rappocini - Hertasning', s: [
+ ['PT','PT Adhi Karya (Persero)','Jl. Letjen Hertasning Blk 2H No.02',-5.1693,119.4499,'ChIJASCYvmP7vi0R0PHPPGY2nKs',''],
+ ['PT','PT SSI Makassar','Jl. Hertasning VII Blk E No.14',-5.1656,119.4389,'ChIJg-avdpPivi0RhQPMdXiAsE4',''],
+ ['PT','PT Bintang Mandiri Jaya','Jl. Hertasning VI No.12P',-5.1644,119.4371,'ChIJATCFfpPivi0RQqpt5fwEQAs','04118765523'],
+ ['Logistik','PT BGR Logistik Indonesia','Komp. Palm Mas No.7, Hertasning',-5.162,119.4399,'ChIJzeuiRMDivi0RKlLuHniiN3E','0411435221'],
  ['Instansi','Dinas Sosial Prov. Sulsel','Jl. A.P. Pettarani No.59',-5.1564,119.4372,'ChIJrefWw77ivi0RRowyOHJwBe8','0411452971'],
- ['Notaris','Muh. Emil Gazali, S.H., M.Kn','Ruko Pettarani Center Blok B No.10',-5.1548,119.4364,'ChIJu6cyPibjvi0REhBxdUwY97I','085225166777'],
- ['Pengacara','Advokat H. Hasman Usman, S.H., M.H.','Jl. A.P. Pettarani Blk C No.8',-5.1545,119.4366,'ChIJx-zY8mXivi0RNRJ8daSPFsk','081355792200'],
- ['PT','PT Arci Pratama Konsultan','Jl. RSI Faisal Raya II No.15',-5.1613,119.4340,'ChIJY8m_-3wdvy0RviDjUI5LnUQ','0411859363'],
- ['CV','CV Hasani','Jl. RS Faisal 18 XVI No.80A',-5.1641,119.4294,'ChIJ26hKl2Djvi0RNxXogWu81Fg','082124841755'] ] },
-5: { area: 'Pusat kota (Ahmad Yani - Sudirman)', s: [
+ ['Hotel','Vasaka Hotel Makassar','Jl. A.P. Pettarani No.88',-5.1607,119.4357,'ChIJFbkDU7_jvi0R3qv7EFy0-Bc','085256787898'] ], x:
+ ['Notaris','Muh. Emil Gazali, S.H., M.Kn','Ruko Pettarani Center Blok B No.10',-5.1548,119.4364,'ChIJu6cyPibjvi0REhBxdUwY97I','085225166777'] },
+5: { area: 'Pusat kota - Ahmad Yani', s: [
  ['CV','CV Jaya Makmur Sejahtera','Jl. Ahmad Yani No.37k',-5.1323,119.4114,'ChIJ7a7K3KUCvy0R4IlsHOjc86A','04113655135'],
  ['Instansi','Kantor Wali Kota Makassar','Jl. Ahmad Yani No.2',-5.1330,119.4078,'ChIJI8MrkK8Cvy0RgMlurh3gqz0','04113617007'],
- ['Instansi','Mal Pelayanan Publik Makassar','Bulo Gading',-5.1352,119.4078,'ChIJlc_DWwADvy0RDch5D723Rr0',''],
- ['Pengacara','Kantor Hukum D.R.S & Partners','Jl. Jend. Sudirman No.5',-5.1348,119.4141,'ChIJMX3BPQD9vi0RIoSF1h2FfZg','082128574800','Alamat sama: PT Inet Global Indo. Mampir sekalian.'],
- ['Notaris','Yenni Saleh, S.H., M.Kn','Jl. Lamaddukelleng No.6',-5.1417,119.4107,'ChIJ5QGiwKwCvy0RlMB2rKxI3jQ','04113624024'],
- ['PT','PT Nindya Karya Makassar','Jl. Lamaddukelleng No.28',-5.1440,119.4108,'ChIJd1rvlFMdvy0Rr1nHggxup8Q','0411872597'] ] },
-6: { area: 'Boulevard - Pengayoman (instansi tutup)', s: [
+ ['Bank','Bank BRI KC Ahmad Yani','Jl. Ahmad Yani No.8',-5.1328,119.4075,'ChIJOcpHg9bivi0R6UMXfNp4aqQ','1500017'],
+ ['Bank','Bank Mandiri Cabang Kartini','Jl. R.A. Kartini No.19',-5.1364,119.4125,'ChIJuZTELqkCvy0R_a6V0CSrIc8','0411319443'],
+ ['Hotel','Hotel Horison Ultima','Jl. Jend. Sudirman No.24',-5.1417,119.4144,'ChIJ87YW66gCvy0R72FDCAAlf3o','04113611555'],
+ ['PT','PT Nindya Karya Makassar','Jl. Lamaddukelleng No.28',-5.1440,119.4108,'ChIJd1rvlFMdvy0Rr1nHggxup8Q','0411872597'] ], x:
+ ['Pengacara','Kantor Hukum D.R.S & Partners','Jl. Jend. Sudirman No.5',-5.1348,119.4141,'ChIJMX3BPQD9vi0RIoSF1h2FfZg','082128574800','Alamat sama: PT Inet Global Indo. Mampir sekalian.'] },
+6: { area: 'Boulevard - Pettarani (instansi tutup)', s: [
  ['CV','CV Global Teknik Makassar','Jl. Toddopuli II, Pandang',-5.1642,119.4481,'ChIJRzs6MK7jvi0RKkNHxiPnZoE','082191289059'],
- ['Notaris','Anne Glaudya Latanna','Jl. Adhyaksa Baru, Ruko Zamrud 2',-5.1557,119.4472,'ChIJq75ddkPjvi0Rlrt7Qqd8X40','081355944121'],
- ['Notaris','Fatmawaty Noor, S.H., M.Kn','Jl. Topaz Raya No.5',-5.1545,119.4407,'ChIJJ8evv7jivi0RnkejWXhtq1g','081241344431','Sabtu tutup jam 12.00, datang pagi.'],
- ['Pengacara','Maharadja Law Firm','Ruko Pettarani Square, Jl. A.P. Pettarani No.2',-5.1541,119.4385,'ChIJKShRuUzjvi0R4kh30ue-xY8','081355848082'],
- ['PT','PT Emilindo Persada Arsitektur','Ruko New Zamrud Blok A16, Pettarani',-5.1588,119.4372,'ChIJ1b4vR77ivi0ROjcuVjAQVqM','04114662684'] ] }
+ ['Hotel','Hotel Remcy Panakkukang','Jl. Boulevard No.F5',-5.1564,119.4401,'ChIJ_47FvsDivi0RSVEQGKvbyyk','081221999998'],
+ ['Hotel','Asia Hotel','Jl. Pengayoman No.5',-5.1578,119.4384,'ChIJkeu0QXXjvi0RwYpcz9Mh2ws','04114662839'],
+ ['PT','PT Emilindo Persada Arsitektur','Ruko New Zamrud Blok A16, Pettarani',-5.1588,119.4372,'ChIJ1b4vR77ivi0ROjcuVjAQVqM','04114662684'],
+ ['Rental','Roda Trans Rental Car','Lrg. 7B No.45, Rappocini',-5.1539,119.4304,'ChIJn_kEmI3jvi0ReTvOeCWG9K8','085255810361'],
+ ['Rental','CV Agung Mandiri Rental Car','Jl. Andi Djemma, Banta-Bantaeng',-5.1649,119.4259,'ChIJz9J9BgDjvi0RcWryTWtpVUg','081243875352'] ], x:
+ ['Notaris','Anne Glaudya Latanna','Jl. Adhyaksa Baru, Ruko Zamrud 2',-5.1557,119.4472,'ChIJq75ddkPjvi0Rlrt7Qqd8X40','081355944121'] }
 };
 var HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 var LIBUR = { '2026-12-24': 'Cuti bersama Natal', '2026-12-25': 'Libur Natal', '2027-01-01': 'Tahun Baru' };
 
 var JADWAL = [
- ['08.00', 'Follow-up WA: lead kemarin + PIC yang sudah dikunjungi'],
- ['09.00', 'Kunjungan 1-3 (target: nama PIC + nomor WA)'],
- ['12.00', 'Istirahat, kirim brosur/WA ke PIC pagi ini'],
- ['13.00', 'Kunjungan 4-6 + tawarkan jadwal test drive'],
- ['16.00', 'Masukkan hasil ke Lead, cek input idncrm'],
- ['17.00', 'Siapkan rute besok + konfirmasi janji test drive']
+ ['08.00', 'Follow-up perusahaan yang sudah membalas, baru yang kemarin dikunjungi'],
+ ['09.00', 'Kunjungan 1-3: cari GA / pengadaan / pemilik, catat jumlah unit operasional'],
+ ['12.00', 'Kirim company profile + WA ke PIC pagi ini'],
+ ['13.00', 'Kunjungan 4-6: ajak test drive di kantor mereka'],
+ ['16.00', 'Masukkan PIC ke Lead, cek input idncrm'],
+ ['17.00', 'Susun penawaran armada untuk yang minta, konfirmasi janji']
 ];
-var BEKAL = ['Kartu nama', 'Brosur & price list terbaru', 'Surat pengantar / company profile dealer', 'Simulasi cicilan + hitungan hemat BBM', 'Slot test drive minggu ini sudah dicek', 'HP + powerbank'];
-var TUTUP = ['Semua PIC sudah di-WA hari ini', 'Lead masuk Odoo', 'Minimal 1 janji test drive / presentasi'];
+var BEKAL = ['Surat penawaran / company profile dealer', 'Price list terbaru + kartu nama', 'Hitungan biaya BBM vs listrik (isi sesuai km armada)', 'Simulasi leasing untuk badan usaha', 'Slot unit test drive sudah dicek', 'HP + powerbank'];
+var TUTUP = ['Semua PIC sudah di-WA hari ini', 'Jumlah unit & pengambil keputusan tercatat', 'Lead masuk Odoo', 'Minimal 1 janji presentasi / test drive'];
 
 var SKRIP = {
  Instansi: [
-  ['A - Izin presentasi', 'Selamat pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Izin, kepada siapa saya bisa titip penawaran kendaraan listrik untuk dinas maupun pribadi pegawai? 10 menit saja, unit test drive bisa saya bawa ke kantor.'],
-  ['B - Test drive di kantor', 'Pagi Pak/Bu, saya AWI (BYD). Kami bisa bawa unit ke halaman kantor supaya pegawai coba langsung saat jam istirahat, gratis. Untuk izinnya saya bersurat ke bagian mana?'],
-  ['C - Hemat operasional', 'Pagi Pak/Bu, saya AWI dari BYD. Boleh saya titip hitungan perbandingan biaya harian mobil bensin vs listrik untuk kendaraan kantor? Cocoknya saya serahkan ke bagian umum atau perlengkapan?']],
+  ['A - Bagian umum', 'Selamat pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Untuk penawaran kendaraan listrik dinas, surat ditujukan ke siapa? Sekalian boleh saya minta WA bagian umum atau pengadaan?'],
+  ['B - Test drive', 'Pagi Pak/Bu, saya AWI (BYD). Kami bisa bawa unit ke halaman kantor saat jam istirahat supaya pimpinan dan pegawai coba langsung. Izinnya lewat bagian mana?'],
+  ['C - Tahun anggaran', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk tahun anggaran 2027, apakah ada rencana pengadaan atau sewa kendaraan? Saya bisa siapkan spesifikasi dan penawaran resmi.']],
  PT: [
-  ['A - Armada', 'Pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Kantor pakai berapa kendaraan operasional? Saya bisa buatkan hitungan biaya BBM vs listrik sesuai jarak harian armadanya.'],
-  ['B - Pimpinan', 'Pagi Pak/Bu, saya AWI (BYD). Boleh saya ketemu pimpinan atau GA 10 menit? Ada opsi Atto 1 untuk operasional dan Denza D9 untuk direksi, bisa dicoba dulu di sini.'],
-  ['C - Ringan', 'Pagi Pak/Bu, saya AWI dari BYD. Izin titip brosur. Kalau tahun 2027 ada rencana tambah atau ganti kendaraan, siapa yang biasanya memutuskan?']],
+  ['A - Armada', 'Pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Kantor pakai berapa unit operasional, dan sehari rata-rata jalan berapa km? Saya buatkan hitungan BBM vs listrik untuk armadanya.'],
+  ['B - Uji 1 unit', 'Pagi Pak/Bu, saya AWI (BYD). Tidak perlu ganti semua armada. Bagaimana kalau dicoba dulu 1 unit di rute rutin, lalu dinilai biayanya?'],
+  ['C - Keputusan', 'Pagi Pak/Bu, saya AWI dari BYD. Kalau kantor mau tambah atau ganti kendaraan, biasanya diputuskan siapa dan bulan apa? Saya mau kirim penawaran di waktu yang pas.']],
  CV: [
-  ['A - Biaya jalan', 'Pagi Pak/Bu, saya AWI dari BYD. Sehari kendaraan usaha jalan berapa kilometer? Dari situ saya hitungkan selisih bensin vs listriknya, lalu Bapak/Ibu nilai sendiri.'],
-  ['B - Coba dulu', 'Pagi Pak/Bu, saya AWI (BYD Haka Karebosi). Mau saya bawakan unitnya ke sini? Cukup 15 menit keliling, tidak harus beli.'],
-  ['C - Cicilan', 'Pagi Pak/Bu, saya AWI dari BYD. Kalau mau tambah kendaraan tanpa ganggu modal usaha, saya bisa buatkan simulasi kredit beberapa leasing. Minat model yang mana?']],
+  ['A - Biaya jalan', 'Pagi Pak/Bu, saya AWI dari BYD. Kendaraan usaha sehari jalan berapa km? Saya hitungkan selisih bensin vs listriknya, lalu Bapak/Ibu nilai sendiri.'],
+  ['B - Modal aman', 'Pagi Pak/Bu, saya AWI (BYD). Kalau mau tambah kendaraan tanpa ganggu modal usaha, saya bisa buatkan simulasi leasing atas nama perusahaan.'],
+  ['C - Coba dulu', 'Pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Mau saya bawakan unitnya ke sini? 15 menit keliling, tidak harus beli.']],
+ Logistik: [
+  ['A - Per km', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk kendaraan sales, kurir, atau supervisor, biaya per km paling terasa. Boleh saya tahu jarak harian tiap unit?'],
+  ['B - Rute tetap', 'Pagi Pak/Bu, saya AWI (BYD). Unit yang rutenya tetap dalam kota paling cocok dicoba listrik. Ada berapa unit yang seperti itu?'],
+  ['C - Pembanding', 'Pagi Pak/Bu, saya AWI dari BYD. Boleh saya minta data BBM sebulan untuk 1 unit? Saya buatkan pembandingnya dalam bentuk satu lembar.']],
+ Rental: [
+  ['A - Unit sewa', 'Pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Sudah ada penyewa yang tanya mobil listrik? Saya bantu hitung cicilan vs tarif sewa per bulan untuk 1 unit percobaan.'],
+  ['B - Korporat', 'Pagi Pak/Bu, saya AWI (BYD). Kalau melayani sewa korporat, unit listrik bisa jadi pilihan tambahan. Mau saya bawakan Atto 1 atau M6 untuk dicoba?'],
+  ['C - Peremajaan', 'Pagi Pak/Bu, saya AWI dari BYD. Ada unit yang mau diremajakan tahun depan? Saya siapkan penawaran untuk pembelian lebih dari satu.']],
+ RS: [
+  ['A - Operasional', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk kendaraan operasional rumah sakit, seperti antar dokumen atau jemput dokter, boleh saya titip penawaran ke bagian umum?'],
+  ['B - Karyawan & dokter', 'Pagi Pak/Bu, saya AWI (BYD). Boleh kami buka meja info dan test drive setengah hari untuk dokter dan karyawan? Izinnya ke HRD atau bagian umum?'],
+  ['C - M6', 'Pagi Pak/Bu, saya AWI dari BYD. Kalau butuh mobil muat banyak untuk antar jemput staf, M6 bisa dicoba dulu di sini. Kapan waktunya longgar?']],
+ Hotel: [
+  ['A - Antar tamu', 'Pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Untuk antar jemput tamu, saya bisa bawakan M6 atau Denza D9 untuk dicoba. Boleh ketemu GM atau bagian purchasing?'],
+  ['B - Acara bersama', 'Pagi Pak/Bu, saya AWI (BYD). Apakah bisa kami pajang satu unit di lobi saat ramai, dengan test drive untuk tamu? Saya perlu bicara dengan siapa?'],
+  ['C - Biaya shuttle', 'Pagi Pak/Bu, saya AWI dari BYD. Mobil shuttle sehari jalan berapa km? Saya hitungkan biaya listriknya dibanding yang dipakai sekarang.']],
+ Bank: [
+  ['A - Operasional', 'Pagi Pak/Bu, saya AWI dari BYD. Pengadaan kendaraan operasional di sini diputuskan di cabang atau kantor wilayah? Boleh saya titip penawaran ke PIC-nya?'],
+  ['B - Karyawan', 'Pagi Pak/Bu, saya AWI (BYD). Boleh kami buat sesi test drive untuk karyawan setelah jam layanan? Saya koordinasi dengan siapa?'],
+  ['C - Kerja sama', 'Pagi Pak/Bu, saya AWI dari BYD. Ada peluang kerja sama kredit kendaraan listrik untuk nasabah atau karyawan? Boleh saya dikenalkan ke bagian konsumer.']],
  Notaris: [
-  ['A - Personal', 'Selamat pagi Pak/Bu Notaris, saya AWI dari BYD Haka Karebosi. Untuk mobilitas dalam kota tiap hari, boleh saya siapkan test drive di depan kantor di jam yang Bapak/Ibu longgar?'],
-  ['B - Singkat', 'Pagi Pak/Bu, saya AWI (BYD). Saya tidak lama, izin titip kartu nama. Kapan waktu yang enak saya bawakan unit untuk dicoba 15 menit?'],
-  ['C - Mobil kedua', 'Pagi Pak/Bu, saya AWI dari BYD. Banyak yang lirik EV untuk mobil kedua harian. Di rumah sudah ada mobil utama? Saya bisa hitungkan hematnya kalau yang harian diganti listrik.']],
+  ['A - Test drive', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk mobil kantor dalam kota, boleh saya siapkan test drive di depan kantor?'],
+  ['B - Klien badan usaha', 'Pagi Pak/Bu, saya AWI (BYD). Izin titip kartu nama, kalau ada rekan atau klien usaha yang cari kendaraan operasional.'],
+  ['C - Singkat', 'Pagi Pak/Bu, saya AWI dari BYD, tidak lama. Kapan enaknya saya bawakan unit untuk dicoba 15 menit?']],
  Pengacara: [
-  ['A - Citra', 'Selamat pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Untuk ketemu klien, ada pilihan sedan, SUV, sampai Denza D9. Mau saya bawakan yang mana untuk dicoba?'],
-  ['B - Waktu', 'Pagi Pak/Bu, saya AWI (BYD). Saya tahu jadwal sidang padat, cukup 5 menit. Boleh minta WA untuk kirim info, lalu Bapak/Ibu pilih sendiri waktu test drive?'],
-  ['C - Hitungan', 'Pagi Pak/Bu, saya AWI dari BYD. Sering bolak-balik pengadilan dan luar kota? Saya cek dulu rute rutinnya, baru saya sarankan tipe yang jaraknya aman.']]
+  ['A - Temui klien', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk kendaraan kantor atau temui klien, mau coba SUV atau Denza D9?'],
+  ['B - Waktu', 'Pagi Pak/Bu, saya AWI (BYD). Boleh minta WA untuk kirim info, lalu Bapak/Ibu pilih sendiri waktu test drive?'],
+  ['C - Rute', 'Pagi Pak/Bu, saya AWI dari BYD. Sering bolak-balik luar kota? Saya cek rute rutinnya dulu, baru saya sarankan tipe.']]
 };
 var WA_TEKS = [
- ['A - Terima kasih', 'Halo Pak/Bu, saya AWI dari BYD Haka Karebosi, yang tadi mampir. Terima kasih waktunya. Saya kirimkan info unitnya ya. Kalau mau dicoba, lebih enak {hari1} atau {hari2}?'],
- ['B - Hitungan', 'Halo Pak/Bu, AWI dari BYD. Boleh tahu sehari rata-rata jalan berapa km? Nanti saya kirim hitungan bensin vs listriknya, khusus sesuai pemakaian Bapak/Ibu.'],
- ['C - Dorong SPK', 'Halo Pak/Bu, AWI dari BYD. Saya lagi cek stok warna untuk minggu ini. Kalau ada tipe yang cocok, mau saya bantu cek ketersediaan dan simulasi booking fee-nya?']
+ ['A - Kunci jadwal', 'Halo Pak/Bu, saya AWI dari BYD Haka Karebosi yang tadi berkunjung. Terima kasih waktunya. Supaya bisa dinilai langsung, unit test drive saya bawa ke kantor. Lebih pas {hari1} atau {hari2}?'],
+ ['B - Data armada', 'Halo Pak/Bu, AWI dari BYD. Untuk menyusun hitungannya, boleh saya tahu jumlah unit operasional dan rata-rata km per hari? Hasilnya saya kirim dalam satu lembar.'],
+ ['C - Penawaran resmi', 'Halo Pak/Bu, AWI dari BYD. Apakah perlu saya buatkan penawaran resmi atas nama perusahaan? Sebutkan tipe dan jumlah unitnya, sekalian saya cek ketersediaan stok.']
 ];
 
 var css = '.rbar{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--acc);color:var(--acc-ink);border:0;border-radius:var(--r);padding:14px 16px;margin-bottom:12px;font:800 15px "Plus Jakarta Sans",sans-serif}.rbar small{display:block;font-weight:600;font-size:12.5px;opacity:.85;margin-top:2px}'
@@ -124,11 +153,29 @@ var pilih = hariIni();
 function barTeks() {
   var h = hariIni(), d = tglHari(h), k = get('awi_r_' + iso(d)), n = RUTE[h].s.filter(function (s) { return k['s' + s[5]] }).length;
   var lib = LIBUR[iso(wita())];
-  bar.innerHTML = '<span>Rencana kunjungan ' + HARI[h] + '<small>' + (lib ? esc(lib) + ', instansi tutup' : esc(RUTE[h].area) + ' · ' + n + '/' + RUTE[h].s.length + ' dikunjungi') + '</small></span><span aria-hidden="true">›</span>';
+  bar.innerHTML = '<span>Kunjungan B2B ' + HARI[h] + '<small>' + (lib ? esc(lib) + ', instansi tutup' : esc(RUTE[h].area) + ' · ' + n + '/' + RUTE[h].s.length + ' dikunjungi') + '</small></span><span aria-hidden="true">›</span>';
 }
 function ck(id, teks, k) { return '<label class="rck"><input type="checkbox" data-k="' + id + '"' + (k[id] ? ' checked' : '') + '><span>' + esc(teks) + '</span></label>' }
 function skripBlok(judul, arr) {
   return '<details><summary>' + esc(judul) + '</summary>' + arr.map(function (x) { return '<div class="rsk"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span><br><button type="button" class="rb a" data-salin="' + esc(x[1]) + '">Salin</button></div>' }).join('') + '</details>';
+}
+function kartu(s, no, k) {
+  var inp = function (p, ph, extra) { return '<input data-t="' + p + s[5] + '" ' + extra + ' placeholder="' + ph + '" aria-label="' + ph + ' ' + esc(s[1]) + '" value="' + esc(k[p + s[5]] || '') + '">' };
+  return '<div class="rst">' + ck('s' + s[5], no + '[' + s[0] + '] ' + s[1], k) + '<p>' + esc(s[2]) + (s[7] ? '<br>' + esc(s[7]) : '') + '</p><div class="rbtn"><a class="rb a" target="_blank" rel="noopener" href="' + maps(s) + '">Maps</a>' + kontak(s[6]) + '</div>'
+    + '<div class="rin">' + inp('n', 'Nama PIC', '') + inp('h', 'No WA PIC', 'inputmode="tel"') + inp('u', 'Jumlah unit', 'inputmode="numeric"') + inp('j', 'Jabatan PIC', '') + '</div></div>';
+}
+/* Perusahaan yang sudah membalas WA B2B: diambil langsung dari server, tidak disimpan di halaman */
+function muatBalas() {
+  var el = sec.querySelector('#rBalas'); if (!el) return;
+  var t = null; try { t = localStorage.getItem('awi_t') } catch (e) {}
+  fetch('https://n8n.srv1955808.hstgr.cloud/webhook/awi-app-api2', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'b2b', token: t }) })
+    .then(function (r) { return r.json() }).then(function (j) {
+      var B = ((j.data || j).balas || []).slice(0, 5); if (!B.length) return;
+      el.innerHTML = '<div class="block-h"><h2>Dahulukan: sudah membalas</h2><small>' + B.length + ' teratas</small></div>' + B.map(function (r) {
+        var n = String(r.no_wa || '').replace(/\D/g, '').replace(/^0/, '62');
+        return '<div class="rst"><b>' + esc(r.nama) + '</b> · ' + esc(r.status) + '<p style="margin-left:0">' + esc(r.kb) + (r.c ? '<br>' + esc(r.c) : '') + '</p>' + (n ? '<div class="rbtn"><a class="rb a" target="_blank" rel="noopener" href="https://wa.me/' + n + '">WA</a></div>' : '') + '</div>';
+      }).join('');
+    }).catch(function () {});
 }
 function gambar() {
   var h = pilih, d = tglHari(h), key = 'awi_r_' + iso(d), k = get(key), R = RUTE[h], lib = LIBUR[iso(d)];
@@ -138,35 +185,38 @@ function gambar() {
   var h1 = nh(e2), h2 = nh(new Date(Math.max(e3.getTime(), h1.getTime() + 864e5)));
   var nmh = function (x) { return x.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }) };
   var wat = WA_TEKS.map(function (x) { return [x[0], x[1].replace('{hari1}', nmh(h1)).replace('{hari2}', nmh(h2))] });
-  var kats = []; R.s.forEach(function (s) { if (kats.indexOf(s[0]) < 0) kats.push(s[0]) });
+  var semua = R.s.concat([R.x]);
+  var kats = []; semua.forEach(function (s) { if (kats.indexOf(s[0]) < 0) kats.push(s[0]) });
   sec.innerHTML =
     '<div class="rdays" role="group" aria-label="Pilih hari">' + [1, 2, 3, 4, 5, 6].map(function (i) { return '<button type="button" data-h="' + i + '" aria-pressed="' + (i === h) + '" class="' + (i === h ? 'on' : '') + '">' + HARI[i].slice(0, 3) + '<br>' + tglHari(i).getUTCDate() + '</button>' }).join('') + '</div>'
     + (lib ? '<div class="rlib">' + esc(lib) + ': kantor tutup. Pakai hari ini untuk follow-up WA, rute dipakai pekan depan.</div>' : '')
-    + '<div class="card"><h2>' + HARI[h] + ', ' + tgl + '</h2><p class="hint">' + esc(R.area) + ' · ' + R.s.length + ' tujuan, sudah diurutkan</p><a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + rute(R.s) + '">Buka rute di Google Maps</a><p class="hint">Titik awal = lokasi HP. Kalau tidak semua titik muncul, pakai tombol Maps di tiap tujuan.</p></div>'
+    + '<div class="card"><h2>' + HARI[h] + ', ' + tgl + '</h2><p class="hint">' + esc(R.area) + ' · ' + R.s.length + ' target B2B, sudah diurutkan (+1 bonus di luar rute)</p><a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + rute(R.s) + '">Buka rute di Google Maps</a><p class="hint">Titik awal = lokasi HP. Kalau tidak semua titik muncul, pakai tombol Maps di tiap tujuan.</p></div>'
     + '<section class="block"><div class="block-h"><h2>Jadwal</h2></div><div class="sheet">' + JADWAL.map(function (j) { return '<div class="rjd"><b class="num">' + j[0] + '</b><span>' + esc(j[1]) + '</span></div>' }).join('') + '</div></section>'
     + '<section class="block"><div class="block-h"><h2>Bekal</h2></div><div class="sheet">' + BEKAL.map(function (t, i) { return ck('b' + i, t, k) }).join('') + '</div></section>'
-    + '<section class="block"><div class="block-h"><h2>Tujuan</h2><small id="rN"></small></div>' + R.s.map(function (s, i) {
-      return '<div class="rst">' + ck('s' + s[5], (i + 1) + '. [' + s[0] + '] ' + s[1], k) + '<p>' + esc(s[2]) + (s[7] ? '<br>' + esc(s[7]) : '') + '</p><div class="rbtn"><a class="rb a" target="_blank" rel="noopener" href="' + maps(s) + '">Maps</a>' + kontak(s[6]) + '</div>'
-        + '<div class="rin"><input data-t="n' + s[5] + '" placeholder="Nama PIC" aria-label="Nama PIC ' + esc(s[1]) + '" value="' + esc(k['n' + s[5]] || '') + '"><input data-t="h' + s[5] + '" inputmode="tel" placeholder="No WA PIC" aria-label="No WA PIC ' + esc(s[1]) + '" value="' + esc(k['h' + s[5]] || '') + '"></div></div>';
-    }).join('') + '<button type="button" class="cta alt" id="rLead">Pindahkan PIC ke Input Lead</button><div class="out" id="rOut" role="status"></div></section>'
+    + '<section class="block" id="rBalas"></section>'
+    + '<section class="block"><div class="block-h"><h2>Target B2B</h2><small id="rN"></small></div>' + R.s.map(function (x, i) { return kartu(x, (i + 1) + '. ', k) }).join('')
+    + '<div class="block-h"><h2>Bonus kalau sempat</h2></div>' + kartu(R.x, '', k)
+    + '<button type="button" class="cta alt" id="rLead">Pindahkan PIC ke Input Lead</button><div class="out" id="rOut" role="status"></div></section>'
     + '<section class="block"><div class="block-h"><h2>Skrip di tempat</h2></div>' + kats.map(function (c) { return skripBlok(c, SKRIP[c]) }).join('') + '</section>'
     + '<section class="block"><div class="block-h"><h2>WA setelah kunjungan</h2></div>' + skripBlok('3 versi untuk A/B test', wat) + '</section>'
     + '<section class="block"><div class="block-h"><h2>Tutup hari</h2></div><div class="sheet">' + TUTUP.map(function (t, i) { return ck('t' + i, t, k) }).join('') + '</div></section>';
 
   function hitung() { var n = R.s.filter(function (s) { return k['s' + s[5]] }).length; sec.querySelector('#rN').textContent = n + '/' + R.s.length + ' dikunjungi' }
   hitung();
+  muatBalas();
   sec.querySelectorAll('[data-h]').forEach(function (b) { b.onclick = function () { pilih = +b.dataset.h; gambar() } });
   sec.querySelectorAll('[data-k]').forEach(function (c) { c.onchange = function () { k[c.dataset.k] = c.checked; put(key, k); hitung() } });
   sec.querySelectorAll('[data-t]').forEach(function (i) { i.oninput = function () { k[i.dataset.t] = i.value; put(key, k) } });
   sec.querySelectorAll('[data-salin]').forEach(function (b) { b.onclick = function () { salin(b.dataset.salin, b) } });
   sec.querySelector('#rLead').onclick = function () {
     var L = [];
-    R.s.forEach(function (s) { var n = (k['n' + s[5]] || '').trim(), hp = (k['h' + s[5]] || '').replace(/[\s.-]/g, ''); if (n && hp) L.push(n + ' ' + hp) });
+    semua.forEach(function (s) { var n = (k['n' + s[5]] || '').trim(), hp = (k['h' + s[5]] || '').replace(/[\s.-]/g, ''); if (n && hp) L.push(n + ' ' + hp) });
     var o = sec.querySelector('#rOut');
     if (!L.length) { o.textContent = 'Isi dulu nama PIC dan nomor WA di salah satu tujuan.'; o.className = 'out on err'; return }
     var ta = document.getElementById('lDaftar');
     ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + L.join('\n');
     document.getElementById('lSumber').value = 'Canvassing';
+    var ev = document.getElementById('lEvent'); if (!ev.value) ev.value = 'B2B kunjungan';
     var inputSaja = document.querySelectorAll('#lSapaan button')[1]; if (inputSaja) inputSaja.click();
     document.querySelector('#nav button[data-v="lead"]').click();
   };
