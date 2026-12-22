@@ -1,10 +1,10 @@
 // Service worker AWI Sales: simpan kerangka app supaya tetap terbuka saat sinyal hilang.
 // Data (API n8n) tidak pernah disimpan di cache.
-var V = 'awi-sales-v15';
+var V = 'awi-sales-v16';
 // Cache 'awi-push' menyimpan token sesi (ditulis app) dan id notifikasi terakhir; jangan ikut dihapus.
 var P = 'awi-push';
 var API2 = 'https://n8n.srv1955808.hstgr.cloud/webhook/awi-app-api2';
-var SHELL = ['./', 'index.html', 'target.js?v=15', 'rencana.js?v=15', 'lanjutan.js?v=15', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+var SHELL = ['./', 'index.html', 'target.js?v=16', 'rencana.js?v=16', 'lanjutan.js?v=16', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).catch(function () {}));
@@ -34,9 +34,9 @@ function baca(k) {
 function tulis(k, v) {
   return caches.open(P).then(function (c) { return c.put(k, new Response(String(v))); });
 }
-function tampil(judul, isi, tag, url) {
+function tampil(judul, isi, tag, url, nid) {
   return self.registration.showNotification(judul || 'AWI Sales', {
-    body: isi || '', tag: tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: url || '' }
+    body: isi || '', tag: tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: url || '', nid: nid || 'terbaru' }
   });
 }
 function umum() { return tampil('AWI Sales', 'Ada kabar baru. Buka app untuk lihat.', 'awi-umum'); }
@@ -51,17 +51,21 @@ self.addEventListener('push', function (e) {
         if (!d.length) return umum();
         var baru = d.filter(function (n) { return Number(n.id) > last; }).slice(0, last ? 3 : 1);
         if (!baru.length) baru = d.slice(0, 1);
-        return Promise.all(baru.map(function (n) { return tampil(n.judul, n.isi, 'awi-' + n.id, n.url); }))
+        return Promise.all(baru.map(function (n) { return tampil(n.judul, n.isi, 'awi-' + n.id, n.url, n.id); }))
           .then(function () { return tulis('/__last', Math.max(last, Number(d[0].id) || 0)); });
       });
   }).catch(umum));
 });
+// Klik notifikasi: langsung buka isinya di dalam app. Tautan ke luar app dibuka apa adanya.
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
-  var url = (e.notification.data && e.notification.data.url) || '';
-  if (/^https:\/\//.test(url)) { e.waitUntil(self.clients.openWindow(url)); return; }
+  var d = e.notification.data || {}, scope = self.registration.scope, url = d.url || '';
+  if (/^https:\/\//.test(url) && url.indexOf(scope) !== 0) { e.waitUntil(self.clients.openWindow(url)); return; }
+  var hash = url.indexOf('#') >= 0 && !/#n=terbaru$/.test(url) ? url.slice(url.indexOf('#')) : '#n=' + (d.nid || 'terbaru');
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-    var app = list.filter(function (c) { return c.url.indexOf(self.registration.scope) === 0; })[0];
-    return app ? app.focus() : self.clients.openWindow('./?n=1');
+    var app = list.filter(function (c) { return c.url.indexOf(scope) === 0; })[0];
+    if (!app) return self.clients.openWindow(scope + hash);
+    app.postMessage({ buka: hash });
+    return app.focus();
   }));
 });

@@ -120,6 +120,42 @@ function tawar(d) {
   hitung();
 }
 
+/* ---- Klik notifikasi: tampilkan isinya (#k=<tempat> balasan kunjungan, #n=<id> notifikasi lain) ---- */
+var tujuan = '';
+function bukaIsi() {
+  var m = /^#(k|n)=([\w-]+)$/.exec(tujuan); if (!m) return;
+  var el = lapis('<h2>Notifikasi</h2><div id="ntIsi"><p class="hint">Memuat…</p></div>'), isi = el.querySelector('#ntIsi');
+  var notif = kirim({ action: 'notif' }).then(function (j) { return j.data || [] });
+  var stat = m[1] === 'k' ? kirim({ action: 'kunjungan_stat' }).then(function (j) { return (j.data && j.data.r && j.data.r.daftar) || [] }) : Promise.resolve([]);
+  Promise.all([notif, stat]).then(function (x) {
+    var d = x[1].filter(function (v) { return v.pid === m[2] })[0];
+    var n = x[0].filter(function (v) { return m[1] === 'k' ? String(v.url || '').slice(-m[2].length - 3) === '#k=' + m[2] : String(v.id) === m[2] })[0] || (m[2] === 'terbaru' ? x[0][0] : null);
+    var html = n ? '<div class="card"><h2>' + esc(n.judul) + '</h2><p style="white-space:pre-wrap">' + esc(n.isi) + '</p></div>' : '';
+    if (d) {
+      var S = ambil(); S[d.pid] = { h: d.h || '', td: d.td, spk: d.spk }; simpan(S);
+      var wa = String(d.wa || '').replace(/\D/g, '').replace(/^0/, '62');
+      html += '<div class="rst"><b>' + esc(d.nama) + '</b><p style="margin-left:0">' + esc([d.pic, d.jenis, d.tgl ? 'dikunjungi ' + d.tgl : ''].filter(Boolean).join(' · ')) + '</p>' + (wa ? '<a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + wa + '">Balas di WhatsApp</a>' : '') + aksiHtml(d) + '</div>';
+    }
+    isi.innerHTML = html || '<p class="hint">Isi notifikasi ini sudah tidak ada.</p>';
+  }).catch(function () {
+    isi.innerHTML = '<p class="hint">Belum bisa memuat. Masuk dengan PIN (tekan Kembali), lalu coba lagi.</p><button type="button" class="cta" data-ulang>Coba lagi</button>';
+    var lagi = document.createElement('button'); lagi.type = 'button'; lagi.className = 'rbar'; lagi.textContent = 'Buka notifikasi tadi';
+    lagi.onclick = function () { lagi.remove(); bukaIsi() };
+    if (dash && !dash.querySelector('[data-nt]')) { lagi.setAttribute('data-nt', ''); dash.insertBefore(lagi, dash.firstChild) }
+    isi.querySelector('[data-ulang]').onclick = bukaIsi;
+  });
+}
+function cekHash() {
+  if (!/^#(k|n)=/.test(location.hash)) return;
+  tujuan = location.hash;
+  history.replaceState(null, '', location.pathname + location.search);
+  bukaIsi();
+}
+window.addEventListener('hashchange', cekHash);
+if (navigator.serviceWorker) {
+  navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.buka) { tujuan = e.data.buka; bukaIsi() } });
+  if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
+}
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-tutup],[data-aksi],[data-laporan],#nav button');
   if (!b) return;
@@ -132,4 +168,5 @@ if (dash) {
   dash.insertBefore(w, dash.firstChild ? dash.firstChild.nextSibling : null);
 }
 lukis();
+cekHash();
 })();
