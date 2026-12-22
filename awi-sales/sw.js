@@ -1,6 +1,9 @@
 // Service worker AWI Sales: simpan kerangka app supaya tetap terbuka saat sinyal hilang.
 // Data (API n8n) tidak pernah disimpan di cache.
-var V = 'awi-sales-v4';
+var V = 'awi-sales-v5';
+// Cache 'awi-push' menyimpan token sesi (ditulis app) dan id notifikasi terakhir; jangan ikut dihapus.
+var P = 'awi-push';
+var API2 = 'https://n8n.srv1955808.hstgr.cloud/webhook/awi-app-api2';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -8,7 +11,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return k !== V && k !== P; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
@@ -21,5 +24,44 @@ self.addEventListener('fetch', function (e) {
     return r;
   }).catch(function () {
     return caches.match(req).then(function (m) { return m || caches.match('./'); });
+  }));
+});
+
+// Web Push tanpa payload: saat ada dorongan, ambil isi notifikasi dari API.
+function baca(k) {
+  return caches.open(P).then(function (c) { return c.match(k); }).then(function (r) { return r ? r.text() : ''; });
+}
+function tulis(k, v) {
+  return caches.open(P).then(function (c) { return c.put(k, new Response(String(v))); });
+}
+function tampil(judul, isi, tag, url) {
+  return self.registration.showNotification(judul || 'AWI Sales', {
+    body: isi || '', tag: tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: url || '' }
+  });
+}
+function umum() { return tampil('AWI Sales', 'Ada kabar baru. Buka app untuk lihat.', 'awi-umum'); }
+self.addEventListener('push', function (e) {
+  e.waitUntil(Promise.all([baca('/__tok'), baca('/__last')]).then(function (x) {
+    var tok = x[0], last = Number(x[1]) || 0;
+    if (!tok) return umum();
+    return fetch(API2, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'notif', token: tok }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var d = (j && j.data) || [];
+        if (!d.length) return umum();
+        var baru = d.filter(function (n) { return Number(n.id) > last; }).slice(0, last ? 3 : 1);
+        if (!baru.length) baru = d.slice(0, 1);
+        return Promise.all(baru.map(function (n) { return tampil(n.judul, n.isi, 'awi-' + n.id, n.url); }))
+          .then(function () { return tulis('/__last', Math.max(last, Number(d[0].id) || 0)); });
+      });
+  }).catch(umum));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || '';
+  if (/^https:\/\//.test(url)) { e.waitUntil(self.clients.openWindow(url)); return; }
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    var app = list.filter(function (c) { return c.url.indexOf(self.registration.scope) === 0; })[0];
+    return app ? app.focus() : self.clients.openWindow('./?n=1');
   }));
 });
