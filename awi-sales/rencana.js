@@ -70,6 +70,26 @@ var BEKAL = ['Surat penawaran / company profile dealer', 'Price list terbaru + k
 var TUTUP = ['Semua PIC sudah di-WA hari ini', 'Jumlah unit & pengambil keputusan tercatat', 'Lead masuk Odoo', 'Minimal 1 janji presentasi / test drive'];
 
 var SKRIP = {
+ Klinik: [
+  ['A - Operasional', 'Pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Untuk antar sampel, obat, atau jemput dokter, kliniknya pakai kendaraan apa? Saya hitungkan biayanya kalau pakai listrik.'],
+  ['B - Untuk dokter', 'Pagi Pak/Bu, saya AWI (BYD). Boleh titip info test drive untuk dokter pemilik atau dokter praktik? Unitnya bisa saya bawa ke sini di luar jam ramai.'],
+  ['C - Singkat', 'Pagi Pak/Bu, saya AWI dari BYD, tidak lama. Siapa yang mengurus kendaraan di klinik ini? Boleh saya minta WA-nya?']],
+ Sekolah: [
+  ['A - Antar jemput', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk mobil operasional atau antar jemput sekolah, boleh saya titip penawaran ke yayasan atau bagian sarana?'],
+  ['B - Test drive guru', 'Pagi Pak/Bu, saya AWI (BYD). Boleh kami bawa unit saat jam pulang supaya guru dan orang tua bisa coba? Izinnya lewat siapa?'],
+  ['C - Anggaran', 'Pagi Pak/Bu, saya AWI dari BYD. Apakah tahun ajaran depan ada rencana tambah kendaraan? Saya siapkan spesifikasi dan simulasi leasing.']],
+ Kontraktor: [
+  ['A - Biaya jalan', 'Pagi Pak/Bu, saya AWI dari BYD. Mobil ke proyek sehari jalan berapa km? Saya hitungkan selisih BBM vs listrik untuk unit yang rutenya dalam kota.'],
+  ['B - Direksi', 'Pagi Pak/Bu, saya AWI (BYD). Untuk kendaraan direksi atau temui klien, mau coba SUV atau Denza D9 di depan kantor?'],
+  ['C - Leasing', 'Pagi Pak/Bu, saya AWI dari BYD. Kalau modal proyek tidak mau terganggu, saya buatkan simulasi leasing atas nama perusahaan.']],
+ Koperasi: [
+  ['A - Lapangan', 'Pagi Pak/Bu, saya AWI dari BYD. Petugas lapangan pakai mobil apa? Saya buatkan hitungan biaya per bulan dibanding listrik.'],
+  ['B - Anggota', 'Pagi Pak/Bu, saya AWI (BYD). Ada peluang kerja sama pembiayaan mobil listrik untuk anggota koperasi? Boleh ketemu pengurusnya?'],
+  ['C - Pengurus', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk mobil operasional pengurus, kapan bisa saya bawakan unit untuk dicoba 15 menit?']],
+ Travel: [
+  ['A - Antar jemput', 'Pagi Pak/Bu, saya AWI dari BYD. Untuk antar jemput jamaah atau tamu di dalam kota, mau coba M6? Saya hitungkan biaya per harinya.'],
+  ['B - Citra', 'Pagi Pak/Bu, saya AWI (BYD). Kalau mau layanan jemput VIP, Denza D9 bisa dicoba dulu. Kapan waktunya longgar?'],
+  ['C - Unit', 'Pagi Pak/Bu, saya AWI dari BYD. Saat ini pakai berapa unit, dan ada yang mau diganti tahun depan? Saya siapkan penawarannya.']],
  Instansi: [
   ['A - Bagian umum', 'Selamat pagi Pak/Bu, saya AWI dari BYD Haka Karebosi. Untuk penawaran kendaraan listrik dinas, surat ditujukan ke siapa? Sekalian boleh saya minta WA bagian umum atau pengadaan?'],
   ['B - Test drive', 'Pagi Pak/Bu, saya AWI (BYD). Kami bisa bawa unit ke halaman kantor saat jam istirahat supaya pimpinan dan pegawai coba langsung. Izinnya lewat bagian mana?'],
@@ -121,7 +141,7 @@ var css = '.rbar{display:flex;justify-content:space-between;align-items:center;g
 + '.rdays{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px}.rdays button{min-height:48px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:var(--r-s);font:700 12px "Plus Jakarta Sans",sans-serif}.rdays button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}'
 + '.rck{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 14px;border-top:1px solid var(--line);font-weight:600;font-size:14px;color:var(--ink)}.rck:first-child{border-top:0}.rck input{width:22px;height:22px;min-height:22px;flex:none;margin:0;accent-color:var(--acc)}'
 + '.rst{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:8px}.rst .rck{padding:0;border:0}.rst p{margin:4px 0 0 32px;color:var(--mut);font-size:13px}.rbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rb{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--card);color:var(--ink);font:700 13px "Plus Jakarta Sans",sans-serif;text-decoration:none}.rb.a{background:var(--acc-soft);color:var(--acc);border-color:transparent}'
-+ '.rin{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rin input{min-height:44px;font-size:14px;padding:10px}.rsk{padding:10px 14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}.rsk b{display:block;margin-bottom:4px}.rsk .rb{margin-top:8px}.rjd{display:flex;gap:12px;padding:9px 14px;border-top:1px solid var(--line);font-size:13.5px}.rjd:first-child{border-top:0}.rjd b{flex:none;width:44px}.rlib{background:var(--danger-bg);color:var(--hot);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-weight:700;font-size:14px}';
++ '.rin{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rin input{min-height:44px;font-size:14px;padding:10px}.rsk{padding:10px 14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}.rsk b{display:block;margin-bottom:4px}.rsk .rb{margin-top:8px}.rjd{display:flex;gap:12px;padding:9px 14px;border-top:1px solid var(--line);font-size:13.5px}.rjd:first-child{border-top:0}.rjd b{flex:none;width:44px}.rcari{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}.rcari b{display:block;margin-bottom:8px;font-size:14px}.rcari .rrow{display:flex;gap:8px}.rcari input{flex:1;min-width:0;min-height:44px;font-size:15px;padding:10px}.rcari select{width:100%;min-height:44px;margin-top:8px}.rcari .cta{width:auto;flex:none;margin:0;min-height:44px;padding:0 14px}.rchip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rlib{background:var(--danger-bg);color:var(--hot);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-weight:700;font-size:14px}';
 var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
@@ -149,6 +169,86 @@ function salin(t, b) { (navigator.clipboard ? navigator.clipboard.writeText(t) :
 var sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-rencana'; app.appendChild(sec);
 var bar = document.createElement('button'); bar.className = 'rbar'; dash.insertBefore(bar, dash.firstChild);
 var pilih = hariIni();
+
+/* ---- Perintah manual: ketik jenis target, langsung jadi 6 tujuan berdekatan ---- */
+var AREA = [['Tamalanrea - BTP', -5.136, 119.500], ['Daya - KIMA', -5.108, 119.505], ['Panakkukang', -5.154, 119.443], ['Rappocini - Hertasning', -5.170, 119.445], ['Pusat kota', -5.140, 119.412]];
+var ALIAS = { klinik: 'Klinik', dokter: 'Klinik', medis: 'Klinik', sekolah: 'Sekolah', yayasan: 'Sekolah', kontraktor: 'Kontraktor', konstruksi: 'Kontraktor', koperasi: 'Koperasi', ksp: 'Koperasi', travel: 'Travel', umroh: 'Travel', umrah: 'Travel', tour: 'Travel', notaris: 'Notaris', ppat: 'Notaris', pengacara: 'Pengacara', advokat: 'Pengacara', logistik: 'Logistik', ekspedisi: 'Logistik', cargo: 'Logistik', kargo: 'Logistik', rental: 'Rental', 'rental mobil': 'Rental', hotel: 'Hotel', bank: 'Bank', instansi: 'Instansi', dinas: 'Instansi', kantor: 'Instansi', pt: 'PT', cv: 'CV', 'rumah sakit': 'RS', rs: 'RS' };
+var cari = { q: '', area: 0, lewati: [] };
+var secC = document.createElement('section'); secC.className = 'view'; secC.id = 'v-cari'; app.appendChild(secC);
+function km(a, b) { var x = (a[3] - b[3]) * 111, y = (a[4] - b[4]) * 110.6; return Math.sqrt(x * x + y * y) }
+function kolam(kat) {
+  var out = ((window.__awiTarget || {})[kat] || []).slice(), ada = {};
+  out.forEach(function (s) { ada[s[5]] = 1 });
+  Object.keys(RUTE).forEach(function (h) { RUTE[h].s.concat([RUTE[h].x]).forEach(function (s) { if (s[0] === kat && !ada[s[5]]) { ada[s[5]] = 1; out.push(s) } }) });
+  return out;
+}
+function enamTujuan(pool, area) {
+  var pusat = [0, 0, 0, area[1], area[2]];
+  var sisa = pool.slice().sort(function (a, b) { return km(a, pusat) - km(b, pusat) }), hasil = [];
+  while (sisa.length && hasil.length < 6) {
+    var dari = hasil.length ? hasil[hasil.length - 1] : pusat, i = 0;
+    for (var j = 1; j < sisa.length; j++) if (km(dari, sisa[j]) + km(pusat, sisa[j]) * .5 < km(dari, sisa[i]) + km(pusat, sisa[i]) * .5) i = j;
+    hasil.push(sisa.splice(i, 1)[0]);
+  }
+  return hasil;
+}
+function kotakCari() {
+  return '<div class="rcari"><form><b>Buat 6 rute otomatis</b><div class="rrow"><input type="search" enterkeyhint="go" placeholder="Ketik: klinik, hotel, travel…" aria-label="Jenis target" value="' + esc(cari.q) + '"><button type="submit" class="cta">Buat rute</button></div>'
+    + '<select aria-label="Area mulai">' + AREA.map(function (a, i) { return '<option value="' + i + '"' + (i === cari.area ? ' selected' : '') + '>Area: ' + esc(a[0]) + '</option>' }).join('') + '</select>'
+    + '<div class="rchip">' + ['Klinik', 'Sekolah', 'Kontraktor', 'Koperasi', 'Travel', 'Hotel', 'Logistik', 'Rental', 'Notaris', 'Pengacara'].map(function (c) { return '<button type="button" class="rb" data-q="' + c.toLowerCase() + '">' + c + '</button>' }).join('') + '</div></form></div>';
+}
+function pasangCari(el) {
+  var f = el.querySelector('.rcari form'), i = f.querySelector('input'), a = f.querySelector('select');
+  var jalan = function (q) { q = String(q).trim(); if (!q) { i.focus(); return } cari = { q: q, area: +a.value, lewati: [] }; i.blur(); tampilCari() };
+  f.onsubmit = function (e) { e.preventDefault(); jalan(i.value) };
+  a.onchange = function () { cari.area = +a.value; cari.lewati = []; if (i.value.trim()) jalan(i.value) };
+  f.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { jalan(b.dataset.q) } });
+}
+function tampilCari() {
+  var q = cari.q.toLowerCase().replace(/\s+/g, ' '), kat = ALIAS[q], area = AREA[cari.area], pool = kat ? kolam(kat) : [];
+  var key = 'awi_r_' + iso(wita()), k = get(key);
+  var sisa = pool.filter(function (s) { return cari.lewati.indexOf(s[5]) < 0 });
+  if (sisa.length < Math.min(6, pool.length)) { cari.lewati = []; sisa = pool }
+  var L = enamTujuan(sisa, area), isi;
+  if (L.length) {
+    var total = 0; L.forEach(function (s, i) { if (i) total += km(L[i - 1], s) });
+    isi = '<div class="card"><h2>' + L.length + ' tujuan ' + esc(kat) + '</h2><p class="hint">Mulai area ' + esc(area[0]) + ' · jarak antar titik sekitar ' + total.toFixed(1).replace('.', ',') + ' km (garis lurus)' + (km([0, 0, 0, area[1], area[2]], L[0]) > 2.5 ? '<br>Belum banyak data di area ini, diambil yang terdekat.' : '') + (L.length < 6 ? '<br>Datanya baru ' + L.length + ' tempat.' : '') + '</p><a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + rute(L) + '">Buka rute di Google Maps</a>'
+      + (pool.length > 6 ? '<button type="button" class="cta alt" id="cLain">Ganti 6 tujuan lain</button>' : '') + '</div>'
+      + '<section class="block">' + L.map(function (s, i) { return kartu(s, (i + 1) + '. ', k) }).join('') + '<button type="button" class="cta alt" id="cLead">Pindahkan PIC ke Input Lead</button><div class="out" id="cOut" role="status"></div></section>'
+      + (SKRIP[kat] ? '<section class="block"><div class="block-h"><h2>Skrip di tempat</h2></div>' + skripBlok(kat, SKRIP[kat]) + '</section>' : '');
+  } else {
+    var cariMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cari.q + ' dekat ' + area[0].replace(' - ', ' ') + ' Makassar');
+    isi = '<div class="card"><h2>"' + esc(cari.q) + '" belum ada di daftar</h2><p class="hint">Rute 6 titik otomatis baru tersedia untuk jenis di tombol atas. Untuk yang ini, cari dulu di Maps.</p><a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + cariMaps + '">Cari di Google Maps</a></div>';
+  }
+  secC.innerHTML = kotakCari() + isi;
+  pasangCari(secC);
+  secC.querySelectorAll('[data-k]').forEach(function (c) { c.onchange = function () { k[c.dataset.k] = c.checked; put(key, k) } });
+  secC.querySelectorAll('[data-t]').forEach(function (i) { i.oninput = function () { k[i.dataset.t] = i.value; put(key, k) } });
+  secC.querySelectorAll('[data-salin]').forEach(function (b) { b.onclick = function () { salin(b.dataset.salin, b) } });
+  var lain = secC.querySelector('#cLain'); if (lain) lain.onclick = function () { cari.lewati = cari.lewati.concat(L.map(function (s) { return s[5] })); tampilCari() };
+  var ld = secC.querySelector('#cLead'); if (ld) ld.onclick = function () { pindah(L, k, secC.querySelector('#cOut'), kat) };
+  bukaView(secC, 'Rute Otomatis');
+}
+function pindah(list, k, o, acara) {
+  var L = [];
+  list.forEach(function (s) { var n = (k['n' + s[5]] || '').trim(), hp = (k['h' + s[5]] || '').replace(/[\s.-]/g, ''); if (n && hp) L.push(n + ' ' + hp) });
+  if (!L.length) { o.textContent = 'Isi dulu nama PIC dan nomor WA di salah satu tujuan.'; o.className = 'out on err'; return }
+  var ta = document.getElementById('lDaftar');
+  ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + L.join('\n');
+  document.getElementById('lSumber').value = 'Canvassing';
+  var ev = document.getElementById('lEvent'); if (!ev.value) ev.value = acara ? 'B2B ' + acara : 'B2B kunjungan';
+  var inputSaja = document.querySelectorAll('#lSapaan button')[1]; if (inputSaja) inputSaja.click();
+  document.querySelector('#nav button[data-v="lead"]').click();
+}
+function bukaView(el, judul) {
+  var baru = !el.classList.contains('on');
+  document.querySelectorAll('#app .view').forEach(function (s) { s.classList.toggle('on', s === el) });
+  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.remove('on'); b.removeAttribute('aria-current') });
+  document.getElementById('hdrTitle').textContent = judul;
+  document.getElementById('btnRefresh').style.visibility = 'hidden';
+  if (baru) window.scrollTo(0, 0);
+}
+var kotakDash = document.createElement('div'); kotakDash.innerHTML = kotakCari(); dash.insertBefore(kotakDash, bar.nextSibling); pasangCari(kotakDash);
 
 function barTeks() {
   var h = hariIni(), d = tglHari(h), k = get('awi_r_' + iso(d)), n = RUTE[h].s.filter(function (s) { return k['s' + s[5]] }).length;
@@ -208,26 +308,11 @@ function gambar() {
   sec.querySelectorAll('[data-k]').forEach(function (c) { c.onchange = function () { k[c.dataset.k] = c.checked; put(key, k); hitung() } });
   sec.querySelectorAll('[data-t]').forEach(function (i) { i.oninput = function () { k[i.dataset.t] = i.value; put(key, k) } });
   sec.querySelectorAll('[data-salin]').forEach(function (b) { b.onclick = function () { salin(b.dataset.salin, b) } });
-  sec.querySelector('#rLead').onclick = function () {
-    var L = [];
-    semua.forEach(function (s) { var n = (k['n' + s[5]] || '').trim(), hp = (k['h' + s[5]] || '').replace(/[\s.-]/g, ''); if (n && hp) L.push(n + ' ' + hp) });
-    var o = sec.querySelector('#rOut');
-    if (!L.length) { o.textContent = 'Isi dulu nama PIC dan nomor WA di salah satu tujuan.'; o.className = 'out on err'; return }
-    var ta = document.getElementById('lDaftar');
-    ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + L.join('\n');
-    document.getElementById('lSumber').value = 'Canvassing';
-    var ev = document.getElementById('lEvent'); if (!ev.value) ev.value = 'B2B kunjungan';
-    var inputSaja = document.querySelectorAll('#lSapaan button')[1]; if (inputSaja) inputSaja.click();
-    document.querySelector('#nav button[data-v="lead"]').click();
-  };
+  sec.querySelector('#rLead').onclick = function () { pindah(semua, k, sec.querySelector('#rOut')) };
 }
 function buka() {
   pilih = hariIni(); gambar();
-  document.querySelectorAll('#app .view').forEach(function (s) { s.classList.toggle('on', s === sec) });
-  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.remove('on'); b.removeAttribute('aria-current') });
-  document.getElementById('hdrTitle').textContent = 'Rencana Harian';
-  document.getElementById('btnRefresh').style.visibility = 'hidden';
-  window.scrollTo(0, 0);
+  sec.classList.remove('on'); bukaView(sec, 'Rencana Harian');
 }
 bar.onclick = buka;
 var dbtn = document.querySelector('#nav button[data-v="dash"]'); if (dbtn) dbtn.addEventListener('click', barTeks);
