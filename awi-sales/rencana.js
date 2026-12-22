@@ -255,7 +255,7 @@ function tampilCari() {
     var total = 0; L.forEach(function (s, i) { if (i) total += km(L[i - 1], s) });
     isi = '<div class="card"><h2>' + L.length + ' tujuan ' + esc(label(kat)) + '</h2><p class="hint">Mulai area ' + esc(area[0]) + ' · jarak antar titik sekitar ' + total.toFixed(1).replace('.', ',') + ' km (garis lurus)' + (km([0, 0, 0, area[1], area[2]], L[0]) > 2.5 ? '<br>Belum banyak data di area ini, diambil yang terdekat.' : '') + (L.length < 6 ? '<br>Datanya baru ' + L.length + ' tempat.' : '') + '</p><a class="cta" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + rute(L) + '">Buka rute di Google Maps</a>'
       + (pool.length > 6 ? '<button type="button" class="cta alt" id="cLain">Ganti 6 tujuan lain</button>' : '') + '</div>'
-      + '<section class="block">' + L.map(function (s, i) { return kartu(s, (i + 1) + '. ', k) }).join('') + '<button type="button" class="cta alt" id="cLead">Pindahkan PIC ke Input Lead</button><div class="out" id="cOut" role="status"></div></section>'
+      + '<section class="block">' + L.map(function (s, i) { return kartu(s, (i + 1) + '. ', k) }).join('') + '<p class="hint">PIC yang dicentang otomatis masuk CRM sebagai B2B.</p></section>'
       + '<section class="block"><div class="block-h"><h2>Skrip di tempat</h2></div>' + L.map(function (x) { return SKRIP[x[0]] ? x[0] : SKRIP_PAKAI[x[0]] || 'Usaha' }).filter(function (c, i, a) { return a.indexOf(c) === i }).map(function (c) { return skripBlok(label(c), SKRIP[c]) }).join('') + '</section>';
   } else {
     var cariMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cari.q + ' dekat ' + area[0].replace(' - ', ' ') + (/Maros|Gowa/.test(area[0]) ? '' : ' Makassar'));
@@ -267,19 +267,7 @@ function tampilCari() {
   secC.querySelectorAll('[data-t]').forEach(function (i) { i.oninput = function () { k[i.dataset.t] = i.value; put(key, k) } });
   secC.querySelectorAll('[data-salin]').forEach(function (b) { b.onclick = function () { salin(b.dataset.salin, b) } });
   var lain = secC.querySelector('#cLain'); if (lain) lain.onclick = function () { cari.lewati = cari.lewati.concat(L.map(function (s) { return s[5] })); tampilCari() };
-  var ld = secC.querySelector('#cLead'); if (ld) ld.onclick = function () { pindah(L, k, secC.querySelector('#cOut'), kat) };
   bukaView(secC, 'Rute Otomatis');
-}
-function pindah(list, k, o, acara) {
-  var L = [];
-  list.forEach(function (s) { var n = (k['n' + s[5]] || '').trim(), hp = (k['h' + s[5]] || '').replace(/[\s.-]/g, ''); if (n && hp) L.push(n + ' ' + hp) });
-  if (!L.length) { o.textContent = 'Isi dulu nama PIC dan nomor WA di salah satu tujuan.'; o.className = 'out on err'; return }
-  var ta = document.getElementById('lDaftar');
-  ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + L.join('\n');
-  document.getElementById('lSumber').value = 'Canvassing';
-  var ev = document.getElementById('lEvent'); if (!ev.value) ev.value = acara ? 'B2B ' + acara : 'B2B kunjungan';
-  var inputSaja = document.querySelectorAll('#lSapaan button')[1]; if (inputSaja) inputSaja.click();
-  document.querySelector('#nav button[data-v="lead"]').click();
 }
 function bukaView(el, judul) {
   var baru = !el.classList.contains('on');
@@ -303,7 +291,7 @@ function skripBlok(judul, arr) {
 function kartu(s, no, k) {
   var inp = function (p, ph, extra) { return '<input data-t="' + p + s[5] + '" ' + extra + ' placeholder="' + ph + '" aria-label="' + ph + ' ' + esc(s[1]) + '" value="' + esc(k[p + s[5]] || '') + '">' };
   return '<div class="rst">' + ck('s' + s[5], no + '[' + s[0] + '] ' + s[1], k) + '<p>' + esc(s[2]) + (s[7] ? '<br>' + esc(s[7]) : '') + '</p><div class="rbtn"><a class="rb a" target="_blank" rel="noopener" href="' + maps(s) + '">Maps</a>' + kontak(s[6]) + '</div>'
-    + '<div class="rin">' + inp('n', 'Nama PIC', '') + inp('h', 'No WA PIC', 'inputmode="tel"') + inp('u', 'Jumlah unit', 'inputmode="numeric"') + inp('j', 'Jabatan PIC', '') + '</div></div>';
+    + '<div class="rin">' + inp('n', 'Nama PIC', '') + inp('h', 'No WA PIC', 'inputmode="tel"') + inp('u', 'Jumlah unit', 'inputmode="numeric"') + inp('j', 'Jabatan PIC', '') + '</div><div class="raksi" data-pid="' + esc(s[5]) + '" data-nama="' + esc(s[1]) + '" data-jenis="' + esc(s[0]) + '" data-alamat="' + esc(s[2]) + '"></div></div>';
 }
 /* ---- Centang "dikunjungi" otomatis tersimpan ke database prospek (bukan antrean WA) ---- */
 function cariTempat(pid) { var L = semuaKolam().slice(); Object.keys(RUTE).forEach(function (h) { L = L.concat(RUTE[h].s, [RUTE[h].x]) }); return L.filter(function (s) { return s[5] === pid })[0] }
@@ -318,7 +306,7 @@ function simpanKunjungan(kartuEl) {
   st.textContent = 'Menyimpan ke database…';
   var token = null; try { token = localStorage.getItem('awi_t') } catch (e) {}
   kirimKunjungan({ action: 'kunjungan', token: token, pid: pid, nama: s[1], jenis: s[0], alamat: s[2], dikunjungi: cek.checked, pic_nama: isi('n'), pic_wa: isi('h'), jabatan: isi('j'), unit: isi('u') })
-    .then(function (r) { if (r.error) throw new Error(r.message || 'gagal'); st.textContent = !cek.checked ? 'Tanda kunjungan dibatalkan, WA yang belum terkirim ikut batal' : /^(\+?62|0)?8[1-9]\d{6,10}$/.test(isi('h').replace(/[\s.-]/g, '')) ? 'Tersimpan ✓ WA terima kasih dan follow-up dijadwalkan otomatis' : 'Tersimpan ✓ Isi nomor WA PIC supaya ucapan terima kasih terkirim otomatis' })
+    .then(function (r) { if (r.error) throw new Error(r.message || 'gagal'); st.textContent = cek.checked && kartuEl.querySelector('.raksi [aria-pressed="true"]:not([data-v="panas"]):not([data-v="nanti"])') ? 'Tersimpan di database ✓' : !cek.checked ? 'Tanda kunjungan dibatalkan, WA yang belum terkirim ikut batal' : /^(\+?62|0)?8[1-9]\d{6,10}$/.test(isi('h').replace(/[\s.-]/g, '')) ? 'Tersimpan ✓ WA terima kasih dan follow-up dijadwalkan otomatis' : 'Tersimpan ✓ Isi nomor WA PIC supaya ucapan terima kasih terkirim otomatis' })
     .catch(function () { st.textContent = 'Belum tersimpan di database. Cek internet, lalu centang ulang.' });
 }
 document.addEventListener('change', function (e) {
@@ -358,7 +346,7 @@ function gambar() {
     + '<section class="block" id="rBalas"></section>'
     + '<section class="block"><div class="block-h"><h2>Target B2B</h2><small id="rN"></small></div>' + R.s.map(function (x, i) { return kartu(x, (i + 1) + '. ', k) }).join('')
     + '<div class="block-h"><h2>Bonus kalau sempat</h2></div>' + kartu(R.x, '', k)
-    + '<button type="button" class="cta alt" id="rLead">Pindahkan PIC ke Input Lead</button><div class="out" id="rOut" role="status"></div></section>'
+    + '<p class="hint">PIC yang dicentang otomatis masuk CRM sebagai B2B.</p></section>'
     + '<section class="block"><div class="block-h"><h2>Skrip di tempat</h2></div>' + kats.map(function (c) { return skripBlok(c, SKRIP[c]) }).join('') + '</section>'
     + '<section class="block"><div class="block-h"><h2>WA setelah kunjungan</h2></div>' + skripBlok('3 versi untuk A/B test', wat) + '</section>'
     + '<section class="block"><div class="block-h"><h2>Tutup hari</h2></div><div class="sheet">' + TUTUP.map(function (t, i) { return ck('t' + i, t, k) }).join('') + '</div></section>';
@@ -370,7 +358,6 @@ function gambar() {
   sec.querySelectorAll('[data-k]').forEach(function (c) { c.onchange = function () { k[c.dataset.k] = c.checked; put(key, k); hitung() } });
   sec.querySelectorAll('[data-t]').forEach(function (i) { i.oninput = function () { k[i.dataset.t] = i.value; put(key, k) } });
   sec.querySelectorAll('[data-salin]').forEach(function (b) { b.onclick = function () { salin(b.dataset.salin, b) } });
-  sec.querySelector('#rLead').onclick = function () { pindah(semua, k, sec.querySelector('#rOut')) };
 }
 function buka() {
   pilih = hariIni(); gambar();
