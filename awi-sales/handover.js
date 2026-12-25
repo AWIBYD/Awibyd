@@ -56,9 +56,8 @@ function gambarBaru(d, K) {
     gradasi(0, 300, 'rgba(4,14,26,.75)', 'rgba(4,14,26,0)');
     gradasi(820, 1350, 'rgba(4,14,26,0)', 'rgba(4,14,26,.96)');
     lambang(48, 470, '#fff');
-    teks('Selamat!', 540, 1032, 88, 'RLSerif', '#ffc453', 960);
-    teks(unit, 540, 1122, 100, 'FrameHO', '#fff', 980, 2);
-    teks(orang || 'Selamat bergabung di keluarga mobil listrik', 540, 1198, 38, 'RLTipis', '#fff', 960);
+    teks(unit, 540, orang ? 1122 : 1166, 104, 'FrameHO', '#fff', 980, 2);
+    if (orang) teks(orang, 540, 1194, 40, 'RLTipis', '#fff', 960);
     pil(230, 1236, 620, 66, '#fff'); teks(KONTAK, 540, 1271, 34, 'FrameHO', '#0e2038', 560);
     teks(SITUS, 540, 1325, 26, 'FrameHO', 'rgba(255,255,255,.8)', 900, 2);
   } else if (d === 'putih') {
