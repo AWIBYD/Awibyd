@@ -55,9 +55,30 @@ function muatMedia(file) {
     .then(function (b) { return { foto: true, el: b, w: b.width, h: b.height } })
     .catch(function () { throw new Error('Foto "' + file.name + '" tidak bisa dibuka. Pakai JPG/PNG.') });
   var v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; v.muted = true; v.loop = true;
-  var p = tunggu(v, 'loadeddata'); v.src = URL.createObjectURL(file);
-  return p.then(function () { if (!v.videoWidth) throw 0; return { foto: false, el: v, w: v.videoWidth, h: v.videoHeight } })
-    .catch(function () { throw new Error('Video "' + file.name + '" tidak bisa dibaca. Ubah kamera ke format H.264 (bukan HEVC) lalu coba lagi.') });
+  return new Promise(function (ok, no) {
+    var mulai = Date.now(), cek = setInterval(function () {
+      if (v.readyState >= 2 && v.videoWidth) { clearInterval(cek); v.pause(); v.currentTime = 0; ok({ foto: false, el: v, w: v.videoWidth, h: v.videoHeight }) }
+      else if (v.error || Date.now() - mulai > 40000) { clearInterval(cek); no(v.error ? v.error.code : 0) }
+    }, 150);
+    v.src = URL.createObjectURL(file); v.load();
+    /* Android sering baru memuat gambar setelah video diputar, jadi dipancing tanpa suara. */
+    var p = v.play(); if (p) p.catch(function () {});
+  }).catch(function (kode) {
+    return codec(file).then(function (k) {
+      var sebab = k === 'HEVC' ? 'Formatnya HEVC dan HP/Chrome ini tidak bisa membukanya. Rekam dengan format H.264, atau kirim dulu ke WA lalu pilih hasil kirimannya.'
+        : kode === 0 ? 'Terlalu lama dimuat. Pastikan videonya sudah tersimpan di HP (bukan hanya di cloud), lalu coba lagi.'
+        : 'Kirim dulu ke WA lalu pilih hasil kirimannya.';
+      throw new Error('Video "' + file.name + '" gagal dibuka (' + (k || 'format tidak dikenal') + ', kode ' + kode + '). ' + sebab);
+    });
+  });
+}
+/* Baca jenis kompresi dari awal dan akhir file, supaya pesan gagalnya tepat. */
+function codec(file) {
+  var n = 3e6, bagian = file.size > 2 * n ? new Blob([file.slice(0, n), file.slice(file.size - n)]) : file;
+  return bagian.arrayBuffer().then(function (b) {
+    var t = new TextDecoder('latin1').decode(b);
+    return /hvc1|hev1/.test(t) ? 'HEVC' : /avc1/.test(t) ? 'H.264' : /av01/.test(t) ? 'AV1' : /vp09/.test(t) ? 'VP9' : '';
+  }).catch(function () { return '' });
 }
 /* Cari jarak antar ketukan musik supaya zoom mengikuti irama. */
 function ketukan(buf) {
