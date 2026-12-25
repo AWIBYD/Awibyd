@@ -108,25 +108,48 @@ function gambarMedia(m, z) {
   } else cover(g, m.el, m.w, m.h, 1080, 1920, z);
 }
 var GAYA = [['900', 'RLTebal', '#fff', true], ['400', 'RLTipis', '#fff', false], ['800', 'RLSerif', '#ff8a1f', false], ['900', 'RLTebal', '#2fe0e6', true], ['800', 'RLSerif', '#ff5da2', false]];
-function tulis(t, y, gaya, ukuran, umur) {
+function tulis(t, y, gaya, ukuran, umur, sisa) {
   var teks = gaya[3] ? t.toUpperCase() : t, f = ukuran;
   do { g.font = f + 'px ' + gaya[1] + ', sans-serif'; f -= 4 } while (g.measureText(teks).width > 940 && f > 56);
   var baris = [teks];
   if (g.measureText(teks).width > 940) { var k = teks.split(' '), h = Math.ceil(k.length / 2); baris = [k.slice(0, h).join(' '), k.slice(h).join(' ')] }
-  var p = Math.min(1, umur / 0.22), skala = 1 + 0.35 * Math.pow(1 - p, 3);
-  g.save(); g.translate(540, y); g.scale(skala, skala); g.globalAlpha = p;
+  var p = Math.max(0, Math.min(1, umur / 0.4)), keluar = sisa == null ? 1 : Math.max(0, Math.min(1, sisa / 0.25)), lembut = 1 - Math.pow(1 - p, 3);
+  var skala = 1 + 0.12 * (1 - lembut);
+  g.save(); g.translate(540, y + 60 * (1 - lembut) - 40 * (1 - keluar)); g.scale(skala, skala); g.globalAlpha = lembut * keluar;
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = gaya[2]; g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 24; g.shadowOffsetY = 6;
   baris.forEach(function (b, i) { g.fillText(b, 0, (i - (baris.length - 1) / 2) * (f + 18), 980) });
   g.restore();
 }
 function kotak(x, y, w, h, r, warna) { g.fillStyle = warna; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill() }
+var LAMA_T = 0.6;
+function halus(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
+/* Zoom mengalir: pindah tingkat pelan-pelan, bukan meloncat. */
+function zoomPada(t, beat) {
+  var L = [1.02, 1.14, 1.07], P = beat * 6, i = Math.floor(t / P), u = t / P - i;
+  var dari = L[(i + 2) % 3], ke = L[i % 3];
+  if (i === 0) dari = ke;
+  return dari + (ke - dari) * halus(Math.min(1, u * P / 1.1)) + 0.03 * u + 0.004 * Math.max(0, Math.cos(2 * Math.PI * t / beat));
+}
+function lapis(m, z, x, y, s, alpha) {
+  g.save(); g.globalAlpha = alpha; g.translate(540 + x, 960 + y); g.scale(s, s); g.translate(-540, -960); gambarMedia(m, z); g.restore();
+}
 function gambar(t, R) {
-  var i = Math.min(R.media.length - 1, Math.floor(t / R.seg)), m = R.media[i];
-  var shot = Math.floor(t / (R.beat * 4)), u = (t % (R.beat * 4)) / (R.beat * 4);
-  var z = [[1, 1.07], [1.2, 1.27], [1.09, 1.0]][shot % 3], hentak = Math.max(0, 1 - (t % R.beat) / 0.15) * 0.015;
+  var i = Math.min(R.media.length - 1, Math.floor(t / R.seg)), m = R.media[i], z = zoomPada(t, R.beat);
+  var T = Math.min(LAMA_T, R.seg * 0.4), q0 = (t - i * R.seg) / T;
   g.setTransform(c.width / 1080, 0, 0, c.height / 1920, 0, 0);
   g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
-  gambarMedia(m, z[0] + (z[1] - z[0]) * u + hentak);
+  if (i > 0 && q0 < 1) {
+    var lama = R.media[i - 1], p = halus(q0), laju = Math.sin(Math.PI * q0), jenis = (i - 1) % 3;
+    if (jenis === 1) { /* geser ke atas, sedikit buram gerak */
+      lapis(lama, z, 0, -p * 1920, 1, 1); lapis(m, z, 0, (1 - p) * 1920, 1, 1);
+      lapis(m, z, 0, (1 - p) * 1920 + 70 * laju, 1, .3 * laju);
+    } else if (jenis === 2) { /* geser ke samping */
+      lapis(lama, z, -p * 1080, 0, 1, 1); lapis(m, z, (1 - p) * 1080, 0, 1, 1);
+      lapis(m, z, (1 - p) * 1080 + 60 * laju, 0, 1, .3 * laju);
+    } else { /* tembus zoom */
+      lapis(lama, z, 0, 0, 1 + .35 * p, 1); lapis(m, z, 0, 0, 1.25 - .25 * p, p);
+    }
+  } else lapis(m, z, 0, 0, 1, 1);
   var gr = g.createLinearGradient(0, 1000, 0, 1920); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.65)');
   g.fillStyle = gr; g.fillRect(0, 1000, 1080, 920);
   g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -135,12 +158,12 @@ function gambar(t, R) {
   var akhir = R.dur - R.cta;
   if (t < akhir) {
     var n = R.teks.length, lama = akhir / n, j = Math.min(n - 1, Math.floor(t / lama));
-    if (n) tulis(R.teks[j], 1380, GAYA[j % GAYA.length], j === 0 ? 132 : 112, t - j * lama);
+    if (n) tulis(R.teks[j], 1380, GAYA[j % GAYA.length], j === 0 ? 132 : 112, t - j * lama, (j + 1) * lama - t);
   } else {
     var q = t - akhir; g.fillStyle = 'rgba(4,16,28,' + Math.min(.72, q * 3) + ')'; g.fillRect(0, 0, 1080, 1920);
     tulis('MAU ' + R.unit.replace(/^(BYD|DENZA) /, '') + '?', 620, GAYA[0], 130, q);
-    tulis('Chat saya sekarang', 790, GAYA[2], 92, q - 0.15);
-    var y = 1010 + 260 * Math.pow(1 - Math.min(1, q / 0.35), 3);
+    tulis('Chat saya sekarang', 790, GAYA[2], 92, q - 0.2);
+    var y = 1010 + 260 * Math.pow(1 - Math.min(1, q / 0.6), 3);
     kotak(90, y, 900, 240, 48, '#fff');
     var d = 1 + 0.08 * Math.max(0, 1 - (t % R.beat) / 0.25);
     g.fillStyle = '#1fae54'; g.beginPath(); g.arc(230, y + 120, 72 * d, 0, 7); g.fill();
@@ -149,8 +172,6 @@ function gambar(t, R) {
     g.fillStyle = '#0e2038'; g.font = '62px RLTebal, sans-serif'; g.fillText(WA, 345, y + 152, 610); g.textAlign = 'center';
     g.fillStyle = '#fff'; g.font = '46px RLTebal, sans-serif'; g.fillText(WEB, 540, 1420);
   }
-  var kilat = i > 0 ? 1 - (t - i * R.seg) / 0.18 : 0;
-  if (kilat > 0) { g.fillStyle = 'rgba(255,255,255,' + Math.min(1, kilat) * .8 + ')'; g.fillRect(0, 0, 1080, 1920) }
   return i;
 }
 
@@ -229,18 +250,19 @@ $('rlBuat').onclick = function () {
         $('rlHasil').scrollIntoView({ behavior: 'smooth' });
       };
       if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (k) { R.kunci = k }).catch(function () {});
-      var aktif = -1, t0 = performance.now();
+      var tahan = null, aktif = -1, t0 = performance.now();
       R.rec.start(1000);
       if (R.src) { R.src.start(); R.vol.gain.setValueAtTime(.85, R.ac.currentTime + Math.max(0, R.dur - 1.5)); R.vol.gain.linearRampToValueAtTime(0, R.ac.currentTime + R.dur) }
       (function putar() {
         if (R.batal) return;
         var t = (performance.now() - t0) / 1000;
         if (t >= R.dur) { R.rec.stop(); return }
+        if (tahan && t >= tahan.sampai) { tahan.m.el.pause(); tahan = null }
         var i = gambar(t, R);
         if (i !== aktif) {
           var lama = R.media[aktif], m = R.media[i]; aktif = i;
-          if (lama && !lama.foto) { lama.el.pause(); if (lama.gain) lama.gain.gain.value = 0 }
-          if (!m.foto) { m.el.play().catch(function () {}); if (m.gain) m.gain.gain.value = 1 }
+          if (lama && !lama.foto) { tahan = { m: lama, sampai: t + Math.min(LAMA_T, R.seg * 0.4) }; if (lama.gain) lama.gain.gain.setTargetAtTime(0, R.ac.currentTime, .12) }
+          if (!m.foto) { m.el.play().catch(function () {}); if (m.gain) m.gain.gain.setTargetAtTime(1, R.ac.currentTime, .12) }
           if (R.vol && t < R.dur - 1.5) { R.vol.gain.cancelScheduledValues(R.ac.currentTime); R.vol.gain.setValueAtTime(!m.foto && R.suara ? .16 : .85, R.ac.currentTime); R.vol.gain.setValueAtTime(!m.foto && R.suara ? .16 : .85, R.ac.currentTime + R.dur - t - 1.5); R.vol.gain.linearRampToValueAtTime(0, R.ac.currentTime + R.dur - t) }
         }
         pesan('Merekam ' + Math.floor(t) + ' / ' + R.dur + ' detik. Jangan kunci layar atau pindah app.');
