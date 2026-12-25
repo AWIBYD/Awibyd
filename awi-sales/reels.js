@@ -196,11 +196,35 @@ function batal(alasan) {
   pesan(alasan, 1);
 }
 $('rlStop').onclick = function () { batal('Dibatalkan.') };
+
+/* File disalin ke app begitu dipilih: di Android izin baca file dari galeri/cloud bisa hilang sebelum dipakai. */
+var simpanan = { rlFile: null, rlMusik: null };
+var EKS = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', '3gp': 'video/3gpp', mp3: 'audio/mpeg', m4a: 'audio/mp4', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+function salin(id) {
+  var files = [].slice.call($(id).files || []).slice(0, 12), hasil = [], urut = Promise.resolve();
+  files.forEach(function (f, i) {
+    urut = urut.then(function () {
+      pesan('Membaca file ' + (i + 1) + ' / ' + files.length + '...');
+      return f.arrayBuffer().then(function (b) {
+        if (!b.byteLength) throw 0;
+        hasil.push(new File([b], f.name, { type: f.type || EKS[f.name.split('.').pop().toLowerCase()] || '' }));
+      }).catch(function (e) {
+        throw new Error('File "' + f.name + '" tidak bisa dibaca dari HP' + (e && e.name ? ' (' + e.name + ')' : '') + '. Simpan dulu ke HP, lalu pilih lewat Galeri atau folder Unduhan, jangan lewat Google Foto / Drive / Terbaru.');
+      });
+    });
+  });
+  var janji = simpanan[id] = urut.then(function () { return hasil });
+  janji.then(function () { if (simpanan[id] === janji && !jalan && hasil.length) pesan(hasil.length + ' file siap.') }, function (e) { if (simpanan[id] === janji) pesan(e.message, 1) });
+}
+$('rlFile').onchange = function () { salin('rlFile') };
+$('rlMusik').onchange = function () { salin('rlMusik') };
 document.addEventListener('visibilitychange', function () { if (document.hidden && jalan) batal('Rekaman berhenti karena app ditutup atau layar mati. Tekan Buat video lagi.') });
 
 $('rlBuat').onclick = function () {
-  var files = [].slice.call($('rlFile').files || []), musik = $('rlMusik').files[0];
-  if (!files.length) return pesan('Pilih video atau foto dulu.', 1);
+  var dipilih = $('rlFile').files.length, musik = null, files = [];
+  if (!dipilih) return pesan('Pilih video atau foto dulu.', 1);
+  if (!simpanan.rlFile) salin('rlFile');
+  if ($('rlMusik').files.length && !simpanan.rlMusik) salin('rlMusik');
   if (!window.MediaRecorder || !c.captureStream) return pesan('Browser ini belum bisa merekam video. Buka di Chrome terbaru.', 1);
   var teks = $('rlTeks').value.split('\n').map(function (s) { return s.trim() }).filter(Boolean);
   var res = +$('rlRes').value; c.width = res; c.height = res * 16 / 9;
@@ -208,8 +232,12 @@ $('rlBuat').onclick = function () {
   R.ac = new (window.AudioContext || window.webkitAudioContext)(); R.ac.resume();
   $('rlBuat').disabled = true; $('rlStop').style.display = 'block'; $('rlHasil').style.display = 'none';
   pesan('Menyiapkan file...');
-  var urut = muatHuruf();
-  files.slice(0, 12).forEach(function (f) { urut = urut.then(function () { if (R.batal) return; return muatMedia(f).then(function (m) { R.media.push(m) }) }) });
+  var urut = Promise.all([muatHuruf(), simpanan.rlFile, $('rlMusik').files.length ? simpanan.rlMusik : null]).then(function (x) {
+    files = x[1]; musik = x[2] && x[2][0];
+    var antre = Promise.resolve();
+    files.forEach(function (f) { antre = antre.then(function () { if (R.batal) return; pesan('Menyiapkan ' + f.name + '...'); return muatMedia(f).then(function (m) { R.media.push(m) }) }) });
+    return antre;
+  });
   urut.then(function () {
     if (!musik) return;
     return musik.arrayBuffer().then(function (b) { return R.ac.decodeAudioData(b) }).then(function (b) { R.lagu = b; R.beat = ketukan(b) })
