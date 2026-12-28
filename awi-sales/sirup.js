@@ -116,17 +116,25 @@ function tersaring() {
 function gambar() {
   var f = tersaring();
   var tot = f.reduce(function (a, r) { return a + (Number(r.pagu_juta) || 0) }, 0);
-  $('srInfo').textContent = f.length + ' paket, total pagu ' + rp(Math.round(tot));
+  $('srInfo').textContent = f.length + ' paket, total pagu ' + rp(Math.round(tot)) + (disembunyikan ? '. ' + disembunyikan + ' paket lewat jadwal disembunyikan.' : '');
   $('srList').innerHTML = f.length ? f.slice(0, batas).map(kartu).join('') : '<div class="empty">Tidak ada paket yang cocok.</div>';
   $('srPdf').textContent = 'Unduh PDF (' + f.length + ' paket)'; $('srPdf').disabled = !f.length;
   $('srLagi').style.display = f.length > batas ? '' : 'none';
 }
 function opsi(el, semua, arr) { var v = el.value; el.innerHTML = '<option value="">' + semua + '</option>' + arr.map(function (x) { return '<option>' + esc(x) + '</option>' }).join(''); el.value = v }
 function unik(k) { return data.map(function (r) { return r[k] }).filter(function (v, i, a) { return v && a.indexOf(v) === i }) }
+/* Kedaluwarsa = bulan akhir Jadwal Pemilihan Penyedia sudah lewat. Tanpa salinan detail, pakai jadwal_pemilihan. */
+function lewat(r) {
+  var d = (r.detail || []).filter(function (x) { return x[0] === 'Jadwal Pemilihan Penyedia' })[0];
+  var akhir = d ? String(d[1]).split('\n').pop().split('|').pop().trim() : r.jadwal_pemilihan;
+  var kini = new Date();
+  return urut(akhir) < kini.getFullYear() * 100 + kini.getMonth();
+}
+var disembunyikan = 0;
 function muat() {
   $('srInfo').textContent = 'Memuat data...';
   kirim({ action: 'sirup' }).then(function (j) {
-    data = j.data || [];
+    var semua = j.data || []; data = semua.filter(function (r) { return !lewat(r) }); disembunyikan = semua.length - data.length;
     opsi($('srBulan'), 'Semua bulan', unik('jadwal_pemilihan').sort(function (a, b) { return urut(a) - urut(b) }));
     opsi($('srKab'), 'Semua daerah', unik('kab_kota').sort());
     gambar();
