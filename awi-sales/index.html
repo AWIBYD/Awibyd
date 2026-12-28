@@ -293,6 +293,9 @@ nav button.on{color:var(--acc);background:var(--acc-soft)}
 
     <div class="group">
       <p class="group-t">Customer</p>
+      <label for="sCari">Cari customer</label>
+      <input id="sCari" type="search" placeholder="Ketik nama, nomor HP, atau model" autocomplete="off" enterkeyhint="search">
+      <p class="hint" id="sCariInfo" role="status" style="display:none"></p>
       <label for="sCust">Pilih customer (dari lead CRM)</label>
       <select id="sCust"><option value="">Memuat daftar...</option></select>
       <div id="hpBox" style="display:none"><label for="sHp">No HP / WA customer</label><input id="sHp" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
@@ -493,19 +496,31 @@ opt($('kRt'),nums(30),'Pilih');opt($('kRw'),nums(20),'Pilih');
 var O={leads:[],units:[],kec:[],kel:[]},opsiOk=false;
 function oState(s,m){$('oLoad').classList.toggle('on',s==='load');$('oErr').classList.toggle('on',s==='err');if(m)$('oErrMsg').textContent=m}
 function isiKec(){opt($('kKec'),O.kec.map(function(k){return [k.id,k.n]}),O.kec.length?'Pilih':'Tidak ada data kecamatan');$('kKel').disabled=true;opt($('kKel'),[],'Pilih kecamatan dulu')}
+function hpNorm(x){return String(x||'').replace(/\D/g,'').replace(/^0/,'62')}
+function cocok(r,q){var t=(r.n+' '+(r.m||'')).toLowerCase(),hp=hpNorm(r.w);
+  if(/^[+\d\s().-]+$/.test(q))return hp.indexOf(hpNorm(q))>=0||String(r.w||'').replace(/\D/g,'').indexOf(q.replace(/\D/g,''))>=0;
+  return q.split(/\s+/).every(function(k){return t.indexOf(k)>=0||t.replace(/\s/g,'').indexOf(k)>=0||(/^\d{4,}$/.test(k)&&hp.indexOf(k)>=0)})}
+function isiCust(){var s=$('sCust'),lama=s.value,q=$('sCari').value.trim().toLowerCase(),n=0,satu='';
+  var grp={HOT:'Lead HOT',DEAL:'Deal',WARM:'Warm',LAIN:'Lead baru'},by={};
+  O.leads.forEach(function(r,i){if(q&&!cocok(r,q))return;n++;satu=String(i);var g=grp[r.s]?r.s:'LAIN';(by[g]=by[g]||[]).push('<option value="'+i+'">'+esc(r.n)+' · '+esc(r.w)+(r.m?' · '+esc(r.m):'')+'</option>')});
+  s.innerHTML='<option value="">'+(q?(n?'Pilih dari '+n+' hasil':'Tidak ketemu'):'Pilih customer')+'</option>'+['HOT','DEAL','WARM','LAIN'].filter(function(g){return by[g]}).map(function(g){return '<optgroup label="'+grp[g]+'">'+by[g].join('')+'</optgroup>'}).join('')+'<option value="baru">Nomor belum ada di daftar</option>';
+  s.value=lama;if(s.selectedIndex<0)s.value='';
+  if(q&&n===1)s.value=satu;
+  var info=$('sCariInfo');info.style.display=q?'block':'none';
+  info.textContent=!n?'Tidak ketemu. Pilih "Nomor belum ada di daftar" di bawah.':n===1?'1 customer ketemu, sudah dipilih.':n+' customer ketemu. Pilih di daftar bawah.';
+  if(s.value!==lama)s.onchange()}
 function loadOpsi(city){oState('load');
   return api('spk_opsi',city?{city_id:city}:{}).then(function(j){
     if(j.error||!j.data){oState('err',j.message||'Daftar pilihan gagal dimuat.');return}
     var d=j.data;oState('');
     if(!city||!opsiOk){O.leads=d.leads||[];O.units=d.units||[];
-      var grp={HOT:'Lead HOT',DEAL:'Deal',WARM:'Warm',LAIN:'Lead baru'},by={};
-      O.leads.forEach(function(r,i){var g=grp[r.s]?r.s:'LAIN';(by[g]=by[g]||[]).push('<option value="'+i+'">'+esc(r.n)+' · '+esc(r.w)+(r.m?' · '+esc(r.m):'')+'</option>')});
-      $('sCust').innerHTML='<option value="">Pilih customer</option>'+['HOT','DEAL','WARM','LAIN'].filter(function(g){return by[g]}).map(function(g){return '<optgroup label="'+grp[g]+'">'+by[g].join('')+'</optgroup>'}).join('')+'<option value="baru">Nomor belum ada di daftar</option>';
+      isiCust();
       var mods=[];O.units.forEach(function(u){if(mods.indexOf(u.m)<0)mods.push(u.m)});mods.sort();
       opt($('sModel'),mods.map(function(m){return [m,m]}),mods.length?'Pilih model':'Katalog Odoo kosong');}
     O.kec=d.kec||[];O.kel=d.kel||[];isiKec();opsiOk=true;
   }).catch(function(e){oState('err',e.message||'Koneksi gagal.')})}
 $('btnOpsi').onclick=function(){loadOpsi()};
+$('sCari').oninput=function(){if(opsiOk)isiCust()};
 $('sCust').onchange=function(){$('hpBox').style.display=this.value==='baru'?'block':'none';
   var r=O.leads[this.value];if(r&&r.m){var ms=[].slice.call($('sModel').options).map(function(o){return o.value});
     var hit=ms.filter(function(m){return m&&r.m.toUpperCase().replace(/\s/g,'').indexOf(m.toUpperCase().replace(/^BYD\s*/,'').replace(/\s/g,''))>=0});
@@ -551,7 +566,7 @@ function tampilPrev(j){spkKode=j.valid?String(j.kode||''):'';
   $('prevAksi').style.display=spkKode?'block':'none';
   $('prevHint').textContent=spkKode?'Cek datanya. Yang bertanda \u2705 otomatis masuk dropdown Odoo.':'Data belum lengkap, lihat bagian Masalah. Perbaiki foto atau pilihan di atas, lalu baca ulang.';
   $('spkPrev').style.display='block';$('spkPrev').scrollIntoView({behavior:'smooth',block:'start'})}
-function resetSpk(){foto=null;$('sFoto').value='';$('sPrev').classList.remove('on');
+function resetSpk(){$('sCari').value='';if(opsiOk)isiCust();foto=null;$('sFoto').value='';$('sPrev').classList.remove('on');
   ['sCust','sModel','sLeasing','sTenor','sDp','sBf','pStatus','pDana','pInc','pExp','pTujuan','pPutus','kNik','kNama','kAlamat','kTgl'].forEach(function(id){$(id).value=''});
   $('sUnit').disabled=true;opt($('sUnit'),[],'Pilih model dulu');$('hpBox').style.display='none'}
 function kirimIsi(aksi,btn){if(!spkKode)return;var o=$('isiOut');
