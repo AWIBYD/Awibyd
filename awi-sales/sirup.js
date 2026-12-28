@@ -18,7 +18,7 @@ function rp(n) { n = Number(n) || 0; return n >= 1000 ? 'Rp' + (n / 1000).toLoca
 function urut(s) { var p = String(s || '').split(' '); return (+p[1] || 9999) * 100 + BLN.indexOf(p[0]) }
 
 var css = document.createElement('style');
-css.textContent = '.sr-item{border-top:1px solid var(--line);padding:14px 0}.sr-item h3{margin:0;font-size:15px}.sr-item p{margin:4px 0 0;font-size:13.5px;color:var(--mut)}.sr-item dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0 0;font-size:13.5px}.sr-item dt{color:var(--mut)}.sr-item dd{margin:0;overflow-wrap:anywhere}.sr-item summary{margin-top:8px;font-weight:700;font-size:13.5px;min-height:32px}.sr-btn{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sr-btn button,.sr-btn a{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--card);color:var(--ink);font:700 13px "Plus Jakarta Sans",sans-serif;text-decoration:none}';
+css.textContent = '.sr-item{border-top:1px solid var(--line);padding:14px 0}.sr-item h3{margin:0;font-size:15px}.sr-item p{margin:4px 0 0;font-size:13.5px;color:var(--mut)}.sr-item dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0 0;font-size:13.5px}.sr-item dt{color:var(--mut)}.sr-item dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}.sr-item summary{margin-top:8px;font-weight:700;font-size:13.5px;min-height:32px}.sr-btn{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sr-btn button,.sr-btn a{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--card);color:var(--ink);font:700 13px "Plus Jakarta Sans",sans-serif;text-decoration:none}';
 document.head.appendChild(css);
 
 var sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-sirup';
@@ -42,12 +42,12 @@ function kartu(r) {
   return '<div class="sr-item" data-id="' + esc(r.id_rup) + '"><h3>' + esc(r.instansi) + '</h3>'
     + '<p><b>' + rp(r.pagu_juta) + '</b> · ' + esc(r.jenis) + ' · ' + esc(r.jadwal_pemilihan) + ' · ' + esc(r.kab_kota) + (r.pantau_detail ? ' · Prioritas' : '') + (r.status_follow_up ? ' · ' + esc(r.status_follow_up) : '') + '</p>'
     + '<details><summary>Detail dan follow-up</summary><dl>'
-    + baris('Paket', r.nama_paket) + baris('Kode RUP', r.id_rup) + baris('Sumber dana', r.sumber_dana) + baris('Volume', r.volume) + baris('Spesifikasi', r.spesifikasi)
-    + baris('Metode', r.metode) + baris('Usaha kecil', r.usaha_kecil) + baris('Masa pakai', r.masa_pakai) + baris('Lokasi', r.lokasi) + baris('Data per', r.ditemukan) + '</dl>'
+    + (r.detail ? r.detail.map(function (d) { return baris(esc(d[0]), d[1]) }).join('') : baris('Paket', r.nama_paket) + baris('Kode RUP', r.id_rup) + baris('Volume', r.volume) + baris('Spesifikasi', r.spesifikasi))
+    + baris('Data per', r.ditemukan) + '</dl>'
     + '<label>Status follow-up</label><select data-st>' + STATUS.map(function (s) { return '<option value="' + s + '"' + (s === (r.status_follow_up || '') ? ' selected' : '') + '>' + (s || 'Belum') + '</option>' }).join('') + '</select>'
     + '<div class="sr-btn"><button type="button" data-c="0">Salin chat A (KAK)</button><button type="button" data-c="1">Salin chat B (EV)</button><button type="button" data-c="2">Salin chat C (unit)</button>'
     + '<button type="button" data-pdf>Unduh PDF</button>'
-    + '<a href="' + LINK + encodeURIComponent(r.id_rup) + '" target="_blank" rel="noopener">Buka SiRUP</a></div></details></div>';
+    + '<a href="' + LINK + encodeURIComponent(r.id_rup) + '" target="_blank" rel="noopener">Buka SiRUP (Print resmi)</a></div></details></div>';
 }
 /* PDF dibuat di HP, tanpa library: teks A4 dengan huruf Helvetica bawaan PDF. */
 var ukur = document.createElement('canvas').getContext('2d');
@@ -72,16 +72,18 @@ function buatPdf(rows, judul) {
   function tulis(t, x, ukuran, tebal) { isiHal.push('BT /F' + (tebal ? 2 : 1) + ' ' + ukuran + ' Tf ' + x + ' ' + y + ' Td (' + t.replace(/[\\()]/g, '\\$&') + ') Tj ET') }
   halaman();
   lipat(judul, 14, true, 515).forEach(function (l) { tulis(l, 40, 14, true); y -= 18 });
-  tulis('Sumber: SiRUP (sirup.inaproc.id). Disusun AWI - BYD Haka Karebosi Makassar.', 40, 9, false); y -= 24;
+  tulis('Salinan isi halaman SiRUP (sirup.inaproc.id), disusun AWI - BYD Haka Karebosi Makassar.', 40, 9, false); y -= 24;
   rows.forEach(function (r) {
-    var data = [['Paket', r.nama_paket], ['Kode RUP', r.id_rup], ['Pagu', rp(r.pagu_juta)], ['Jenis', r.jenis], ['Jadwal pemilihan', r.jadwal_pemilihan], ['Kab/Kota', r.kab_kota],
-      ['Sumber dana', r.sumber_dana], ['Volume', r.volume], ['Spesifikasi', r.spesifikasi], ['Metode', r.metode], ['Usaha kecil', r.usaha_kecil], ['Masa pakai', r.masa_pakai], ['Lokasi', r.lokasi], ['Data per', r.ditemukan], ['Tautan', LINK + r.id_rup]]
-      .map(function (d) { return [d[0], lipat(d[1] || '-', 10, false, 405)] });
+    var isi = r.detail || [['Kode RUP', r.id_rup], ['Nama Paket', r.nama_paket], ['Volume Pekerjaan', r.volume], ['Spesifikasi Pekerjaan', r.spesifikasi], ['Total Pagu', rp(r.pagu_juta)], ['Jadwal Pemilihan Penyedia', r.jadwal_pemilihan]];
+    var data = isi.concat([['Data diambil', r.ditemukan], ['Tautan resmi', LINK + r.id_rup]]).map(function (d) {
+      var nilai = String(d[1] || '-').split('\n').reduce(function (a, l) { return a.concat(lipat(l, 9, false, 395)) }, []);
+      return { k: lipat(d[0], 9, true, 105), v: nilai };
+    });
     var kepala = lipat(r.instansi, 12, true, 515);
-    var tinggi = kepala.length * 15 + data.reduce(function (a, d) { return a + d[1].length * 13 }, 0) + 8;
+    var tinggi = kepala.length * 15 + data.reduce(function (a, d) { return a + Math.max(d.k.length, d.v.length) * 12 }, 0) + 8;
     if (y - tinggi < 40 && y < 740) halaman();
     kepala.forEach(function (l) { tulis(l, 40, 12, true); y -= 15 });
-    data.forEach(function (d) { d[1].forEach(function (l, i) { if (y < 40) halaman(); if (!i) tulis(d[0], 40, 10, true); tulis(l, 150, 10, false); y -= 13 }) });
+    data.forEach(function (d) { for (var i = 0; i < Math.max(d.k.length, d.v.length); i++) { if (y < 40) halaman(); if (d.k[i]) tulis(d.k[i], 40, 9, true); if (d.v[i]) tulis(d.v[i], 160, 9, false); y -= 12 } });
     y -= 8; isiHal.push('0.8 G 40 ' + (y + 8) + ' m 555 ' + (y + 8) + ' l S 0 G'); y -= 12;
   });
   var obj = ['<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
