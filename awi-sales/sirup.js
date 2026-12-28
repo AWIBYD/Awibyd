@@ -1,6 +1,6 @@
 /* Pengadaan Pemerintah (SiRUP Sulsel): data dari API, tidak disimpan di halaman ini. */
 (function () {
-var app = document.querySelector('#app main');
+var app = document.querySelector('#app main'), dash = document.getElementById('v-dash');
 if (!app) return;
 var API = 'https://n8n.srv1955808.hstgr.cloud/webhook/awi-app-api2';
 var LINK = 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/';
