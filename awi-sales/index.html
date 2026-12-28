@@ -151,6 +151,7 @@ input[type=file]{padding:10px;font-size:14px}
 .cta.alt{background:none;color:var(--acc);border:1.5px solid var(--acc)}
 .cta.alt:hover{background:var(--acc-soft)}
 .prev{white-space:pre-wrap;font-size:14px;line-height:1.55;background:var(--field);border:1px solid var(--line);border-radius:var(--r-s);padding:12px 14px;margin-top:12px;max-height:60vh;overflow:auto}
+.odoo{display:block;text-align:center;text-decoration:none;margin-top:12px}
 .hint{color:var(--mut);font-size:13px;line-height:1.5;margin:8px 0 0}
 .out{white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--acc-soft);color:var(--ink);border-radius:var(--r-s);padding:12px 14px;margin-top:14px;display:none}
 .out.on{display:block}
@@ -360,6 +361,7 @@ nav button.on{color:var(--acc);background:var(--acc-soft)}
     </details>
     <button class="cta" id="btnSpk">Baca KTP &amp; lihat preview</button>
     <div class="out" id="spkOut" role="status"></div>
+    <a class="cta alt odoo" id="odooLast" target="_blank" rel="noopener" style="display:none">Buka SPK terakhir di Odoo ↗</a>
   </div>
   <div class="card" id="spkPrev" style="display:none" aria-labelledby="hPrev">
     <h2 id="hPrev">Preview SPK</h2>
@@ -370,6 +372,7 @@ nav button.on{color:var(--acc);background:var(--acc-soft)}
       <button class="cta alt" id="btnBatal">Batal</button>
     </div>
     <div class="out" id="isiOut" role="status"></div>
+    <a class="cta alt odoo" id="isiOdoo" target="_blank" rel="noopener" style="display:none">Lanjutkan di Odoo ↗</a>
   </div>
 </section>
 
@@ -561,7 +564,11 @@ $('btnSpk').onclick=function(){var o=$('spkOut'),b=this,miss=[];
     tampilPrev(j)}).catch(function(e){busy(b,false);show(o,e.message||'Koneksi gagal. Coba lagi.',1)})};
 function teksHtml(h){try{return new DOMParser().parseFromString('<div>'+String(h||'')+'</div>','text/html').body.textContent}catch(e){return String(h||'')}}
 var spkKode='';
-function tampilPrev(j){spkKode=j.valid?String(j.kode||''):'';
+var ODOO='https://erpbhm.hakaauto.co.id/web';
+function linkOdoo(t){var m=String(t||'').match(/https:\/\/erpbhm\.hakaauto\.co\.id\/web#[^\s<>"']+/);return m?m[0].replace(/&amp;/g,'&'):''}
+function pasangLink(id,url){var a=$(id);if(url)a.href=url;a.style.display=url?'block':'none'}
+try{pasangLink('odooLast',linkOdoo(localStorage.getItem('awi_odoo')))}catch(e){}
+function tampilPrev(j){pasangLink('isiOdoo','');spkKode=j.valid?String(j.kode||''):'';
   $('prevBody').textContent=teksHtml(j.preview);$('isiOut').className='out';
   $('prevAksi').style.display=spkKode?'block':'none';
   $('prevHint').textContent=spkKode?'Cek datanya. Yang bertanda \u2705 otomatis masuk dropdown Odoo.':'Data belum lengkap, lihat bagian Masalah. Perbaiki foto atau pilihan di atas, lalu baca ulang.';
@@ -574,6 +581,8 @@ function kirimIsi(aksi,btn){if(!spkKode)return;var o=$('isiOut');
   api('spk_isi',{kode:spkKode,aksi:aksi}).then(function(j){busy(btn,false);$('btnIsi').disabled=false;$('btnBatal').disabled=false;
     if(j.error){show(o,j.message,1);return}
     show(o,teksHtml(j.text)||'Selesai.',j.ok===false);
+    if(aksi==='spk_ok'){var url=linkOdoo(j.text);pasangLink('isiOdoo',url||ODOO);
+      if(url){pasangLink('odooLast',url);try{localStorage.setItem('awi_odoo',url)}catch(e){}}}
     if(j.ok!==false){spkKode='';$('prevAksi').style.display='none';if(aksi==='spk_ok')resetSpk()}
   }).catch(function(e){busy(btn,false);$('btnIsi').disabled=false;$('btnBatal').disabled=false;show(o,e.message||'Koneksi gagal. Coba lagi.',1)})}
 $('btnIsi').onclick=function(){kirimIsi('spk_ok',this)};
