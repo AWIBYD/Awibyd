@@ -1,7 +1,7 @@
 /* Pengadaan Pemerintah (SiRUP Sulsel): data dari API, tidak disimpan di halaman ini. */
 (function () {
-var app = document.querySelector('#app main'), dash = document.getElementById('v-dash');
-if (!app || !dash) return;
+var app = document.querySelector('#app main');
+if (!app) return;
 var API = 'https://n8n.srv1955808.hstgr.cloud/webhook/awi-app-api2';
 var LINK = 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/';
 var STATUS = ['', 'Sudah chat', 'Minta KAK', 'Penawaran terkirim', 'SPK', 'Batal'];
@@ -87,13 +87,25 @@ $('srList').addEventListener('change', function (e) {
     .catch(function (er) { s.value = r.status_follow_up || ''; s.disabled = false; $('srInfo').textContent = 'Gagal simpan: ' + er.message });
 });
 
-var tombol = document.createElement('button'); tombol.className = 'cta'; tombol.id = 'srBuka'; tombol.textContent = 'Pengadaan Pemerintah';
-tombol.style.cssText = 'margin:0 0 12px';
-tombol.onclick = function () {
+function buka() {
   document.querySelectorAll('#app .view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-sirup') });
-  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.remove('on'); b.removeAttribute('aria-current') });
   $('hdrTitle').textContent = 'Pengadaan'; $('hdrSub').textContent = 'SiRUP Sulawesi Selatan'; $('btnRefresh').style.visibility = 'hidden';
   muat(); window.scrollTo(0, 0);
-};
-dash.insertBefore(tombol, dash.querySelector('.today'));
+}
+var balik = document.createElement('button'); balik.type = 'button'; balik.className = 'cta alt'; balik.textContent = '‹ Semua menu';
+balik.style.cssText = 'margin:0 0 12px';
+balik.onclick = function () { var n = document.querySelector('#nav button[data-v="more"]'); if (n) n.click() };
+sec.insertBefore(balik, sec.firstChild);
+
+/* Kotak menu di "Lainnya". Modul menu itu dimuat dari server dan menggambar ulang isinya, jadi dipantau. */
+function pasang() {
+  var grid = document.querySelector('#v-more .mgrid');
+  if (!grid || document.getElementById('srTile')) return;
+  var t = document.createElement('button'); t.type = 'button'; t.className = 'mt'; t.id = 'srTile';
+  t.innerHTML = '<i aria-hidden="true">🏛️</i><b>Pengadaan Pemerintah</b><span>Paket kendaraan di SiRUP Sulsel</span>';
+  t.onclick = buka;
+  grid.insertBefore(t, grid.firstChild);
+}
+new MutationObserver(pasang).observe(app, { childList: true, subtree: true });
+pasang();
 })();
