@@ -44,6 +44,7 @@ function kartu(r) {
   return '<div class="sr-item" data-id="' + esc(r.id_rup) + '"><h3>' + esc(r.instansi) + '</h3>'
     + '<p><b>' + rp(r.pagu_juta) + '</b> · ' + esc(r.jenis) + ' · ' + esc(r.jadwal_pemilihan) + ' · ' + esc(r.kab_kota) + (r.pantau_detail ? ' · Prioritas' : '') + (r.status_follow_up ? ' · ' + esc(r.status_follow_up) : '') + '</p>'
     + (r.jadwal_kunjungan ? '<p><b>Jadwal: ' + tgl(r.jadwal_kunjungan) + ' · ' + esc(r.cara_kontak) + '</b></p>' : '')
+    + (r.inaproc ? '<p>INAPROC: ' + (r.inaproc.ada_di_rup ? 'cocok di RUP' : 'belum ditemukan di RUP (instansi pusat/vertikal)') + ' · ' + (r.inaproc.transaksi ? 'sudah ada transaksi' : 'belum ada transaksi') + ' · data ' + esc(r.inaproc.sinkron) + (r.sumber === 'INAPROC' ? ' · Tambahan dari INAPROC' : '') + '</p>' : '')
     + '<details><summary>Detail dan follow-up</summary><dl>'
     + (r.detail ? r.detail.map(function (d) { return baris(esc(d[0]), d[1]) }).join('') : baris('Paket', r.nama_paket) + baris('Kode RUP', r.id_rup) + baris('Volume', r.volume) + baris('Spesifikasi', r.spesifikasi))
     + baris('Data per', r.ditemukan) + '</dl>'
