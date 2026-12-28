@@ -38,9 +38,12 @@ function pesan(r) {
   ];
 }
 function baris(k, v) { return '<dt>' + k + '</dt><dd>' + esc(v || 'belum diambil') + '</dd>' }
+var HR = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+function tgl(s) { var p = String(s).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return HR[d.getDay()] + ' ' + d.getDate() + ' ' + BLN[d.getMonth()].slice(0, 3) }
 function kartu(r) {
   return '<div class="sr-item" data-id="' + esc(r.id_rup) + '"><h3>' + esc(r.instansi) + '</h3>'
     + '<p><b>' + rp(r.pagu_juta) + '</b> · ' + esc(r.jenis) + ' · ' + esc(r.jadwal_pemilihan) + ' · ' + esc(r.kab_kota) + (r.pantau_detail ? ' · Prioritas' : '') + (r.status_follow_up ? ' · ' + esc(r.status_follow_up) : '') + '</p>'
+    + (r.jadwal_kunjungan ? '<p><b>Jadwal: ' + tgl(r.jadwal_kunjungan) + ' · ' + esc(r.cara_kontak) + '</b></p>' : '')
     + '<details><summary>Detail dan follow-up</summary><dl>'
     + (r.detail ? r.detail.map(function (d) { return baris(esc(d[0]), d[1]) }).join('') : baris('Paket', r.nama_paket) + baris('Kode RUP', r.id_rup) + baris('Volume', r.volume) + baris('Spesifikasi', r.spesifikasi))
     + baris('Data per', r.ditemukan) + '</dl>'
@@ -169,6 +172,31 @@ var balik = document.createElement('button'); balik.type = 'button'; balik.class
 balik.style.cssText = 'margin:0 0 12px';
 balik.onclick = function () { var n = document.querySelector('#nav button[data-v="more"]'); if (n) n.click() };
 sec.insertBefore(balik, sec.firstChild);
+
+/* Jadwal prioritas kunjungan B2B pengadaan di Dashboard. */
+var jadwal = document.createElement('div'); jadwal.className = 'card'; jadwal.id = 'srJadwal'; jadwal.style.display = 'none';
+if (dash) dash.insertBefore(jadwal, dash.firstChild);
+function muatJadwal() {
+  var t; try { t = localStorage.getItem('awi_t') } catch (e) {}
+  if (!dash || !t) return;
+  kirim({ action: 'sirup_jadwal' }).then(function (j) {
+    var list = (j.data || []).filter(function (r) { return !lewat(r) && ['SPK', 'Batal'].indexOf(r.status_follow_up) < 0 });
+    jadwal.style.display = list.length ? '' : 'none';
+    var n = new Date(), kini = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+    jadwal.innerHTML = '<h2>Prioritas kunjungan B2B</h2><p class="hint">Paket pengadaan dari SiRUP</p>' + list.map(function (r) {
+      var telat = r.jadwal_kunjungan < kini && !r.status_follow_up;
+      return '<div class="sr-item"><h3>' + (r.jadwal_kunjungan === kini ? 'Hari ini' : tgl(r.jadwal_kunjungan)) + (telat ? ' (terlewat)' : '') + ' · ' + esc(r.cara_kontak) + '</h3><p><b>' + esc(r.instansi) + '</b> · ' + rp(r.pagu_juta) + ' · ' + esc(r.jenis)
+        + (r.status_follow_up ? ' · ' + esc(r.status_follow_up) : '') + '</p><p>' + esc(r.lokasi) + '</p><div class="sr-btn"><button type="button" data-buka="' + esc(r.id_rup) + '">Buka paket</button>'
+        + (r.cara_kontak === 'Kunjungan' ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.instansi.replace(/ \(.*\)/, '') + ' ' + (r.lokasi || '')) + '">Maps</a>' : '') + '</div></div>';
+    }).join('');
+  }).catch(function () {});
+}
+jadwal.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-buka]'); if (!b) return;
+  $('srCari').value = b.dataset.buka; $('srJenis').value = ''; $('srBulan').value = ''; $('srKab').value = ''; batas = 20; buka();
+});
+var tombolDash = document.querySelector('#nav button[data-v="dash"]'); if (tombolDash) tombolDash.addEventListener('click', muatJadwal);
+muatJadwal();
 
 /* Kotak menu di "Lainnya". Modul menu itu dimuat dari server dan menggambar ulang isinya, jadi dipantau. */
 function pasang() {
