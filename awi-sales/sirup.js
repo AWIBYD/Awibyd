@@ -26,7 +26,7 @@ sec.innerHTML = '<div class="card"><h2>Pengadaan Pemerintah</h2><p class="hint" 
   + '<label for="srJenis">Tampilkan</label><select id="srJenis"><option value="">Semua paket</option><option value="p">Prioritas</option><option value="Beli">Beli unit</option><option value="Sewa">Sewa</option></select>'
   + '<div class="two"><div><label for="srBulan">Bulan pemilihan</label><select id="srBulan"></select></div><div><label for="srKab">Kab/Kota</label><select id="srKab"></select></div></div>'
   + '<label for="srCari">Cari instansi atau kode RUP</label><input id="srCari" type="search">'
-  + '<div id="srList"></div><button class="cta alt" id="srLagi" style="display:none">Tampilkan lebih banyak</button></div>';
+  + '<button type="button" class="cta" id="srPdf">Unduh PDF semua paket</button><div id="srList"></div><button class="cta alt" id="srLagi" style="display:none">Tampilkan lebih banyak</button></div>';
 app.appendChild(sec);
 
 function pesan(r) {
@@ -46,17 +46,77 @@ function kartu(r) {
     + baris('Metode', r.metode) + baris('Usaha kecil', r.usaha_kecil) + baris('Masa pakai', r.masa_pakai) + baris('Lokasi', r.lokasi) + baris('Data per', r.ditemukan) + '</dl>'
     + '<label>Status follow-up</label><select data-st>' + STATUS.map(function (s) { return '<option value="' + s + '"' + (s === (r.status_follow_up || '') ? ' selected' : '') + '>' + (s || 'Belum') + '</option>' }).join('') + '</select>'
     + '<div class="sr-btn"><button type="button" data-c="0">Salin chat A (KAK)</button><button type="button" data-c="1">Salin chat B (EV)</button><button type="button" data-c="2">Salin chat C (unit)</button>'
+    + '<button type="button" data-pdf>Unduh PDF</button>'
     + '<a href="' + LINK + encodeURIComponent(r.id_rup) + '" target="_blank" rel="noopener">Buka SiRUP</a></div></details></div>';
 }
-function gambar() {
+/* PDF dibuat di HP, tanpa library: teks A4 dengan huruf Helvetica bawaan PDF. */
+var ukur = document.createElement('canvas').getContext('2d');
+function bersih(s) { return String(s == null ? '' : s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').replace(/[^\x20-\x7e\xa0-\xff]/g, '?').trim() }
+function lipat(s, ukuran, tebal, lebar) {
+  ukur.font = (tebal ? 'bold ' : '') + ukuran + 'px Helvetica, Arial, sans-serif';
+  var out = [], baris = '';
+  bersih(s).split(' ').forEach(function (kata) {
+    while (ukur.measureText(kata).width > lebar * 0.95) {
+      var n = kata.length; while (n > 1 && ukur.measureText(kata.slice(0, n)).width > lebar * 0.95) n--;
+      if (baris) { out.push(baris); baris = '' } out.push(kata.slice(0, n)); kata = kata.slice(n);
+    }
+    var coba = baris ? baris + ' ' + kata : kata;
+    if (ukur.measureText(coba).width > lebar * 0.95) { out.push(baris); baris = kata } else baris = coba;
+  });
+  if (baris) out.push(baris);
+  return out;
+}
+function buatPdf(rows, judul) {
+  var hal = [], isiHal, y;
+  function halaman() { isiHal = []; hal.push(isiHal); y = 800 }
+  function tulis(t, x, ukuran, tebal) { isiHal.push('BT /F' + (tebal ? 2 : 1) + ' ' + ukuran + ' Tf ' + x + ' ' + y + ' Td (' + t.replace(/[\\()]/g, '\\$&') + ') Tj ET') }
+  halaman();
+  lipat(judul, 14, true, 515).forEach(function (l) { tulis(l, 40, 14, true); y -= 18 });
+  tulis('Sumber: SiRUP (sirup.inaproc.id). Disusun AWI - BYD Haka Karebosi Makassar.', 40, 9, false); y -= 24;
+  rows.forEach(function (r) {
+    var data = [['Paket', r.nama_paket], ['Kode RUP', r.id_rup], ['Pagu', rp(r.pagu_juta)], ['Jenis', r.jenis], ['Jadwal pemilihan', r.jadwal_pemilihan], ['Kab/Kota', r.kab_kota],
+      ['Sumber dana', r.sumber_dana], ['Volume', r.volume], ['Spesifikasi', r.spesifikasi], ['Metode', r.metode], ['Usaha kecil', r.usaha_kecil], ['Masa pakai', r.masa_pakai], ['Lokasi', r.lokasi], ['Data per', r.ditemukan], ['Tautan', LINK + r.id_rup]]
+      .map(function (d) { return [d[0], lipat(d[1] || '-', 10, false, 405)] });
+    var kepala = lipat(r.instansi, 12, true, 515);
+    var tinggi = kepala.length * 15 + data.reduce(function (a, d) { return a + d[1].length * 13 }, 0) + 8;
+    if (y - tinggi < 40 && y < 740) halaman();
+    kepala.forEach(function (l) { tulis(l, 40, 12, true); y -= 15 });
+    data.forEach(function (d) { d[1].forEach(function (l, i) { if (y < 40) halaman(); if (!i) tulis(d[0], 40, 10, true); tulis(l, 150, 10, false); y -= 13 }) });
+    y -= 8; isiHal.push('0.8 G 40 ' + (y + 8) + ' m 555 ' + (y + 8) + ' l S 0 G'); y -= 12;
+  });
+  var obj = ['<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
+  hal.forEach(function (h) {
+    var c = h.join('\n'), n = obj.length + 1;
+    kids.push(n + ' 0 R');
+    obj.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (n + 1) + ' 0 R >>', '<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream');
+  });
+  obj[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
+  var out = '%PDF-1.4\n', off = [];
+  obj.forEach(function (o, i) { off.push(out.length); out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n' });
+  var x = out.length;
+  out += 'xref\n0 ' + (obj.length + 1) + '\n0000000000 65535 f \n' + off.map(function (o) { return ('000000000' + o).slice(-10) + ' 00000 n \n' }).join('') + 'trailer\n<< /Size ' + (obj.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF';
+  var u = new Uint8Array(out.length); for (var i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255;
+  return new Blob([u], { type: 'application/pdf' });
+}
+function unduh(rows, judul, nama) {
+  var url = URL.createObjectURL(buatPdf(rows, judul)), a = document.createElement('a');
+  a.href = url; a.download = nama.replace(/[^A-Za-z0-9 ._-]/g, ' ').replace(/ +/g, ' ') + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url) }, 30000);
+}
+function tersaring() {
   var j = $('srJenis').value, b = $('srBulan').value, k = $('srKab').value, q = $('srCari').value.trim().toLowerCase();
   var f = data.filter(function (r) {
     return (!j || (j === 'p' ? r.pantau_detail : r.jenis === j)) && (!b || r.jadwal_pemilihan === b) && (!k || r.kab_kota === k)
       && (!q || (r.instansi + ' ' + r.id_rup + ' ' + (r.nama_paket || '')).toLowerCase().indexOf(q) > -1);
   });
+  return f;
+}
+function gambar() {
+  var f = tersaring();
   var tot = f.reduce(function (a, r) { return a + (Number(r.pagu_juta) || 0) }, 0);
   $('srInfo').textContent = f.length + ' paket, total pagu ' + rp(Math.round(tot));
   $('srList').innerHTML = f.length ? f.slice(0, batas).map(kartu).join('') : '<div class="empty">Tidak ada paket yang cocok.</div>';
+  $('srPdf').textContent = 'Unduh PDF (' + f.length + ' paket)'; $('srPdf').disabled = !f.length;
   $('srLagi').style.display = f.length > batas ? '' : 'none';
 }
 function opsi(el, semua, arr) { var v = el.value; el.innerHTML = '<option value="">' + semua + '</option>' + arr.map(function (x) { return '<option>' + esc(x) + '</option>' }).join(''); el.value = v }
@@ -72,7 +132,10 @@ function muat() {
 }
 ['srJenis', 'srBulan', 'srKab', 'srCari'].forEach(function (i) { $(i).oninput = function () { batas = 20; gambar() } });
 $('srLagi').onclick = function () { batas += 20; gambar() };
+$('srPdf').onclick = function () { var f = tersaring(); unduh(f, 'Pengadaan Kendaraan Pemerintah Sulawesi Selatan (' + f.length + ' paket)', 'Pengadaan SiRUP Sulsel ' + f.length + ' paket') };
 $('srList').addEventListener('click', function (e) {
+  var p = e.target.closest('[data-pdf]');
+  if (p) { var idp = p.closest('.sr-item').dataset.id, rr = data.filter(function (x) { return x.id_rup === idp })[0]; unduh([rr], 'Detail Paket Pengadaan', 'SiRUP ' + rr.id_rup + ' ' + rr.instansi); return }
   var b = e.target.closest('[data-c]'); if (!b) return;
   var id = b.closest('.sr-item').dataset.id, r = data.filter(function (x) { return x.id_rup === id })[0];
   var awal = b.textContent, t = pesan(r)[+b.dataset.c];
