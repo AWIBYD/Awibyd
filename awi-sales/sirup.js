@@ -106,6 +106,6 @@ function pasang() {
   t.onclick = buka;
   grid.insertBefore(t, grid.firstChild);
 }
-new MutationObserver(pasang).observe(app, { childList: true, subtree: true });
+new MutationObserver(pasang).observe(document.getElementById('app'), { childList: true, subtree: true });
 pasang();
 })();
