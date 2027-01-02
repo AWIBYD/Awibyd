@@ -164,7 +164,19 @@ function buka() {
   $('hdrTitle').textContent = 'Frame Hand Over'; $('hdrSub').textContent = 'BYD Haka Karebosi'; $('btnRefresh').style.visibility = 'hidden';
   muat(); window.scrollTo(0, 0);
 }
-var tombol = document.createElement('button'); tombol.className = 'cta'; tombol.id = 'fhBuka'; tombol.textContent = 'Buat Frame Hand Over';
-tombol.style.cssText = 'margin:0 0 12px'; tombol.onclick = buka;
-dash.insertBefore(tombol, dash.querySelector('.today'));
+/* Pintu masuk ada di menu "Lainnya". Menu itu digambar ulang dari server, jadi dipantau. */
+var balik = document.createElement('button'); balik.type = 'button'; balik.className = 'cta alt'; balik.textContent = '‹ Semua menu';
+balik.style.cssText = 'margin:0 0 12px';
+balik.onclick = function () { var n = document.querySelector('#nav button[data-v="more"]'); if (n) n.click() };
+var layar = document.getElementById('v-frame'); layar.insertBefore(balik, layar.firstChild);
+function pasang() {
+  var grid = document.querySelector('#v-more .mgrid');
+  if (!grid || document.getElementById('fhTile')) return;
+  var t = document.createElement('button'); t.type = 'button'; t.className = 'mt'; t.id = 'fhTile';
+  t.innerHTML = '<i aria-hidden="true">🖼️</i><b>Buat Frame Hand Over</b><span>Foto serah terima berbingkai</span>';
+  t.onclick = buka;
+  grid.insertBefore(t, grid.firstChild);
+}
+new MutationObserver(pasang).observe(document.getElementById('app'), { childList: true, subtree: true });
+pasang();
 })();

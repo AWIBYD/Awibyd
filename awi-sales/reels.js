@@ -313,13 +313,25 @@ $('rlSalin').onclick = function () {
   var b = this; navigator.clipboard.writeText($('rlCap').value).then(function () { b.textContent = 'Tersalin ✓'; setTimeout(function () { b.textContent = 'Salin caption' }, 2000) }, function () { $('rlCap').select() });
 };
 
-var tombol = document.createElement('button'); tombol.className = 'cta'; tombol.id = 'rlBuka'; tombol.textContent = 'Buat Reels';
-tombol.style.cssText = 'margin:0 0 12px';
-tombol.onclick = function () {
+function bukaReels() {
   document.querySelectorAll('#app .view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-reels') });
   document.querySelectorAll('#nav button').forEach(function (b) { b.classList.remove('on'); b.removeAttribute('aria-current') });
   $('hdrTitle').textContent = 'Buat Reels'; $('hdrSub').textContent = 'BYD Haka Karebosi'; $('btnRefresh').style.visibility = 'hidden';
   muatHuruf(); window.scrollTo(0, 0);
-};
-dash.insertBefore(tombol, dash.querySelector('.today'));
+}
+/* Pintu masuk ada di menu "Lainnya". Menu itu digambar ulang dari server, jadi dipantau. */
+var balik = document.createElement('button'); balik.type = 'button'; balik.className = 'cta alt'; balik.textContent = '‹ Semua menu';
+balik.style.cssText = 'margin:0 0 12px';
+balik.onclick = function () { var n = document.querySelector('#nav button[data-v="more"]'); if (n) n.click() };
+var layar = document.getElementById('v-reels'); layar.insertBefore(balik, layar.firstChild);
+function pasang() {
+  var grid = document.querySelector('#v-more .mgrid');
+  if (!grid || document.getElementById('rlTile')) return;
+  var t = document.createElement('button'); t.type = 'button'; t.className = 'mt'; t.id = 'rlTile';
+  t.innerHTML = '<i aria-hidden="true">🎬</i><b>Buat Reels</b><span>Video dan foto jadi reels</span>';
+  t.onclick = bukaReels;
+  grid.insertBefore(t, grid.firstChild);
+}
+new MutationObserver(pasang).observe(document.getElementById('app'), { childList: true, subtree: true });
+pasang();
 })();
